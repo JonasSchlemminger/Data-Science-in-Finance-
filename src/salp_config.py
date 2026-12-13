@@ -18,11 +18,19 @@ PRICE_END = None             # None = up to today
 
 # Tickers outside the 13F long book
 EXTRA_TICKERS = {
-    "IGV": "short proxy: iShares Expanded Tech-Software ETF (shorts are not reported in 13F)",
-    "SMH": "benchmark: VanEck Semiconductor ETF",
-    "QQQ": "benchmark: Invesco QQQ (Nasdaq-100)",
-    "000660.KS": "scenario long: SK Hynix, Korea-listed, not in 13F (named in the Q3 investor letter)",
-    "285A.T": "scenario long: Kioxia, Japan-listed, not in 13F (check ticker)",
+    # "IGV": "short proxy: iShares Expanded Tech-Software ETF (shorts are not reported in 13F)",
+    # "SMH": "benchmark: VanEck Semiconductor ETF",
+    # "QQQ": "benchmark: Invesco QQQ (Nasdaq-100)",
+    # "000660.KS": "scenario long: SK Hynix, Korea-listed, not in 13F (named in the Q3 investor letter)",
+    # "285A.T": "scenario long: Kioxia, Japan-listed, not in 13F (check ticker)",
+}
+
+# Positions dropped from the long book because their price history is too short.
+# Their weights are tiny; the remaining weights are rescaled to sum to one.
+EXCLUDE_FROM_LONG_BOOK = {
+    "CBRS": "Cerebras, listed May 2026, weight 0.01%",
+    "WYFI": "WhiteFiber, listed Aug 2025, weight 0.3%",
+    "SHAZ": "SharonAI, prices from Feb 2026 only, weight 2.3%",
 }
 
 # Outputs (small tables, committed like the other results)

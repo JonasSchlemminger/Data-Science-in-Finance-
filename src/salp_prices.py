@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
 
 import pandas as pd
 
@@ -45,6 +46,23 @@ def download_prices(tickers: list[str]) -> pd.DataFrame:
     if isinstance(px, pd.Series):  # single-ticker edge case
         px = px.to_frame(tickers[0])
     px.index = pd.to_datetime(px.index).tz_localize(None)
+
+    # Retry tickers that failed (e.g. yfinance cache error 'database is locked'), one at a time
+    failed = [t for t in tickers if t not in px.columns or px[t].isna().all()]
+    for t in failed:
+        for attempt in range(3):
+            time.sleep(1 + attempt)
+            one = yf.download(t, start=cfg.PRICE_START, end=cfg.PRICE_END,
+                              auto_adjust=True, progress=False, threads=False)
+            if not one.empty:
+                s = one["Close"]
+                s = s.iloc[:, 0] if isinstance(s, pd.DataFrame) else s
+                s.index = pd.to_datetime(s.index).tz_localize(None)
+                px[t] = s
+                print(f"Retry OK: {t}")
+                break
+        else:
+            print(f"Retry failed: {t} (check the ticker on finance.yahoo.com)")
     return px.sort_index()[sorted(px.columns)]
 
 
@@ -52,7 +70,8 @@ def load_prices(tickers: list[str], refresh: bool = False) -> pd.DataFrame:
     """Return cached prices; download if missing, incomplete or refresh=True."""
     if cfg.PRICES_FILE.exists() and not refresh:
         px = pd.read_csv(cfg.PRICES_FILE, index_col=0, parse_dates=True)
-        if set(tickers) <= set(px.columns):
+        complete = [t for t in px.columns if px[t].notna().any()]
+        if set(tickers) <= set(complete):
             print(f"Using cached prices: {cfg.PRICES_FILE.relative_to(cfg.ROOT)} (--refresh to update)")
             return px
         print("Cached prices lack some tickers; downloading again.")
@@ -79,7 +98,20 @@ def report_date_check(px: pd.DataFrame, holdings: pd.DataFrame) -> pd.DataFrame:
     check = check.rename(columns={"implied_price_usd": "price_13f", "weight_long_shares": "weight"})
     check["price_yfinance"] = close.reindex(check.index)
     check["deviation_pct"] = 100 * (check["price_yfinance"] / check["price_13f"] - 1)
-    check["flag"] = (check["deviation_pct"].abs() > cfg.PRICE_CHECK_TOLERANCE_PCT) | check["price_yfinance"].isna()
+
+    # Adjusted prices are rescaled after later stock splits. A ratio close to a whole number
+    # (e.g. exactly 8.00) points to a split, which does not affect returns.
+    ratio = check["price_13f"] / check["price_yfinance"]
+    inv = 1 / ratio
+    split = ((ratio.round() >= 2) & ((ratio / ratio.round() - 1).abs() < 0.01)) | \
+            ((inv.round() >= 2) & ((inv / inv.round() - 1).abs() < 0.01))
+    check["split_factor"] = ratio.where(split).round(2)
+
+    big_gap = check["deviation_pct"].abs() > cfg.PRICE_CHECK_TOLERANCE_PCT
+    check["status"] = "ok"
+    check.loc[big_gap & split, "status"] = "split (returns ok)"
+    check.loc[big_gap & ~split, "status"] = "CHECK MANUALLY"
+    check.loc[check["price_yfinance"].isna(), "status"] = "NO DATA"
     return check.sort_values("weight", ascending=False)
 
 
@@ -104,15 +136,26 @@ def main(refresh: bool = False):
     check.to_csv(cfg.PRICE_CHECK_TABLE)
     print(f"\nPrice check on {cfg.REPORT_DATE} (yfinance vs 13F implied price):")
     print(check.round(2).to_string())
-    flagged = check.index[check["flag"]].tolist()
-    print(f"\nFlagged (> {cfg.PRICE_CHECK_TOLERANCE_PCT}% deviation or missing): {flagged or 'none'}")
+    for status in ["split (returns ok)", "CHECK MANUALLY", "NO DATA"]:
+        tickers_with = check.index[check["status"] == status].tolist()
+        if tickers_with:
+            print(f"{status}: {tickers_with}")
 
-    # Common start of the long book = earliest date with prices for every share position
-    long_book = [t for t in holdings["ticker"] if t in px.columns and t not in empty]
-    common_start = px[long_book].dropna().index.min()
-    n_train = len(px.loc[common_start:cfg.REPORT_DATE, long_book].dropna())
-    print(f"\nAll {len(long_book)} long-book tickers have prices from {common_start:%Y-%m-%d} "
-          f"-> {n_train} trading days up to {cfg.REPORT_DATE} for estimation")
+    # Long book used for the analysis: drop excluded and empty tickers, rescale weights
+    excluded = [t for t in cfg.EXCLUDE_FROM_LONG_BOOK if t in holdings["ticker"].values]
+    long_book = holdings[~holdings["ticker"].isin(excluded + empty)]
+    dropped_weight = 1 - long_book["weight_long_shares"].sum()
+    print(f"\nExcluded from long book: {excluded + empty} "
+          f"({100 * dropped_weight:.2f}% of the share book; remaining weights rescaled)")
+
+    tickers_lb = long_book["ticker"].tolist()
+    common_start = px[tickers_lb].dropna().index.min()
+    latest_starter = overview.loc[tickers_lb, "first_date"].idxmax()
+    n_train = len(px.loc[common_start:cfg.REPORT_DATE, tickers_lb].dropna())
+    print(f"All {len(tickers_lb)} remaining long-book tickers have prices from "
+          f"{common_start:%Y-%m-%d} (set by {latest_starter})")
+    print(f"-> {n_train} trading days up to {cfg.REPORT_DATE} for estimation "
+          f"({'enough' if n_train >= 250 else 'NOT enough'} for HS250)")
 
 
 if __name__ == "__main__":
