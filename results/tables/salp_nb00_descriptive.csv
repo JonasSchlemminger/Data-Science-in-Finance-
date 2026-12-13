@@ -1,0 +1,15 @@
+,value
+Stocks in the portfolio,20
+Share of the 13F stock value that we keep (%),97.38545603396575
+Top-2 weight (%),57.263675193832555
+Effective number of stocks,5.356665092674262
+Sample start,2025-03-31
+Sample end,2026-12-11
+Daily returns in total,429
+Daily returns up to 30 Jun 2026,314
+Annualised volatility (%),74.66611206102279
+5% quantile of the daily return (%),-8.029347490899243
+Worst day (%),-17.05956341565265
+Excess kurtosis,1.7314259127832712
+Average correlation of the stocks,0.483273369727114
+Diversification ratio,1.2445347905999298
