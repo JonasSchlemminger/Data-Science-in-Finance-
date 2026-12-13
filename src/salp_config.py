@@ -1,0 +1,33 @@
+"""Settings for the Situational Awareness LP (SALP) replication.
+
+Kept separate from config.py so the dot-com vs AI pipeline is not affected.
+Research idea: "What if Situational Awareness had a risk department?"
+"""
+from config import ROOT, TABLES
+
+RAW = ROOT / "data" / "raw"
+
+# 13F holdings (SEC Form 13F-HR, CIK 0002045724, period of report 30 Jun 2026)
+HOLDINGS_FILE = RAW / "salp_13f_2026q2_holdings.csv"   # cleaned: value in USD, weights
+REPORT_DATE = "2026-06-30"
+
+# Price download (prices are not committed; recreate with `python src/salp_prices.py`)
+PRICES_FILE = RAW / "salp_prices.csv"
+PRICE_START = "2024-01-01"   # history before REPORT_DATE is needed to estimate the risk models
+PRICE_END = None             # None = up to today
+
+# Tickers outside the 13F long book
+EXTRA_TICKERS = {
+    "IGV": "short proxy: iShares Expanded Tech-Software ETF (shorts are not reported in 13F)",
+    "SMH": "benchmark: VanEck Semiconductor ETF",
+    "QQQ": "benchmark: Invesco QQQ (Nasdaq-100)",
+    "000660.KS": "scenario long: SK Hynix, Korea-listed, not in 13F (named in the Q3 investor letter)",
+    "285A.T": "scenario long: Kioxia, Japan-listed, not in 13F (check ticker)",
+}
+
+# Outputs (small tables, committed like the other results)
+HISTORY_TABLE = TABLES / "salp_price_history.csv"
+PRICE_CHECK_TABLE = TABLES / "salp_price_check_2026-06-30.csv"
+
+# yfinance close on REPORT_DATE vs 13F implied price: flag deviations above this
+PRICE_CHECK_TOLERANCE_PCT = 5.0

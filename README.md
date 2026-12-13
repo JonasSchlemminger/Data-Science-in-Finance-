@@ -6,6 +6,7 @@ Seminar project for **Data Science in Finance** (TUM School of Management, WS 20
 
 * Proposal: [`docs/proposal.md`](docs/proposal.md)
 * Consultation prep (15 Dec 2026): [`docs/advisor_meeting_2026-12-15.md`](docs/advisor_meeting_2026-12-15.md)
+* Alternative topic, Situational Awareness LP (data prep only): [`docs/salp_alternative.md`](docs/salp_alternative.md), code in `src/salp_*.py`
 
 ## Deadlines
 
