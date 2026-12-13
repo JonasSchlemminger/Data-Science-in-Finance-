@@ -5,4 +5,6 @@ __pycache__/
 .DS_Store
 # raw downloads are re-created by `python src/data.py`
 data/raw/*.csv
+# exception: 13F holdings are hand-cleaned inputs that cannot be re-downloaded by a script
+!data/raw/salp_13f_*.csv
 *_SIMULATED.*
