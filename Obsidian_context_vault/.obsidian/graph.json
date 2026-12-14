@@ -1,0 +1,79 @@
+{
+  "collapse-filter": false,
+  "search": "",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": false,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "path:\"00 Seminar Project\"",
+      "color": {
+        "a": 1,
+        "rgb": 16734815
+      }
+    },
+    {
+      "query": "path:\"00 Data Science in Finance\"",
+      "color": {
+        "a": 1,
+        "rgb": 15583560
+      }
+    },
+    {
+      "query": "path:\"01 Understanding Financial Data/\"",
+      "color": {
+        "a": 1,
+        "rgb": 5142951
+      }
+    },
+    {
+      "query": "path:\"02 Inference and the Conditional Mean/\"",
+      "color": {
+        "a": 1,
+        "rgb": 15896107
+      }
+    },
+    {
+      "query": "path:\"03 Time Series and Forecasting/\"",
+      "color": {
+        "a": 1,
+        "rgb": 5873999
+      }
+    },
+    {
+      "query": "path:\"04 Volatility and Tail Risk/\"",
+      "color": {
+        "a": 1,
+        "rgb": 14767961
+      }
+    },
+    {
+      "query": "path:\"05 Quantile Regression and Conditional Tails/\"",
+      "color": {
+        "a": 1,
+        "rgb": 7780274
+      }
+    },
+    {
+      "query": "path:\"06 Validation and Model Comparison/\"",
+      "color": {
+        "a": 1,
+        "rgb": 11565729
+      }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": false,
+  "textFadeMultiplier": -0.5,
+  "nodeSizeMultiplier": 1.3,
+  "lineSizeMultiplier": 1.2,
+  "collapse-forces": false,
+  "centerStrength": 0.45,
+  "repelStrength": 20,
+  "linkStrength": 1,
+  "linkDistance": 120,
+  "scale": 0.19848120742816738,
+  "close": false
+}

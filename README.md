@@ -32,6 +32,7 @@ results/
   tables/        parameter tables (CSV)
 notebooks/       exploratory notebooks
 paper/           LaTeX / Overleaf export of the paper
+Obsidian_context_vault/  course notes (lectures 01–06) + project overview; open the folder as a vault in Obsidian
 ```
 
 ## Quick start
