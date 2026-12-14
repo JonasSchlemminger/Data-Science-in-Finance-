@@ -7,7 +7,12 @@ The functions follow the course workbooks (Block 04, 05, 06) as closely as possi
                    variance path by the explicit recursion of Block 06
 * GJR-GARCH-t      asymmetric extension (Block 04, concept slide)
 * Q-L-ARCH(1)      ``quantreg('r ~ abs_lag1')`` (Block 05)
-* CAViaR-SAV       own check-loss minimisation with ``minimize`` (Block 05)
+* CAViaR           SAV (Block 05) plus asymmetric slope (AS) and indirect GARCH (IG) of
+                   Engle and Manganelli (2004); random starting values as in their paper
+* DQ test          dynamic quantile test, Engle and Manganelli (2004)
+* ES               McNeil-Frey (2000) exceedance-residual test, FZ0 joint VaR-ES loss
+                   (Fissler and Ziegel 2016; Patton, Ziegel and Chen 2019)
+* Comparison       Diebold-Mariano test (HLN small-sample correction), model confidence set
 * Backtests        Kupiec / Christoffersen LR tests, check loss (Block 06)
 * Volatility       QLIKE and MSE against squared returns (Block 06)
 
@@ -139,37 +144,96 @@ def qlarch_path(params: pd.Series, r: pd.Series) -> pd.Series:
     return params["Intercept"] + params["abs_lag1"] * r.shift(1).abs()
 
 
-def sav_path(params, returns: np.ndarray, q_start: float) -> np.ndarray:
-    """CAViaR-SAV recursion q[t] = b0 + b1 q[t-1] + b2 |r[t-1]| (Block 05)."""
-    b0, b1, b2 = params
+CAVIAR_SPECS = ("SAV", "AS", "IG")   # Engle and Manganelli (2004), Section 3
+
+
+def caviar_path(params, returns: np.ndarray, q_start: float, spec: str = "SAV") -> np.ndarray:
+    """CAViaR recursions of Engle and Manganelli (2004) for a lower-tail quantile q[t] < 0.
+
+    SAV  q[t] = b0 + b1 q[t-1] + b2 |r[t-1]|                      (b2 <= 0)
+    AS   q[t] = b0 + b1 q[t-1] + b2 r+[t-1] + b3 r-[t-1]          (r+ = max(r,0), r- = max(-r,0))
+    IG   q[t] = -sqrt(b0 + b1 q[t-1]^2 + b2 r[t-1]^2)              (indirect GARCH(1,1))
+    """
     q = np.empty(len(returns))
     q[0] = q_start
-    for i in range(1, len(q)):
-        q[i] = b0 + b1 * q[i - 1] + b2 * abs(returns[i - 1])
+    if spec == "SAV":
+        b0, b1, b2 = params
+        for i in range(1, len(q)):
+            q[i] = b0 + b1 * q[i - 1] + b2 * abs(returns[i - 1])
+    elif spec == "AS":
+        b0, b1, b2, b3 = params
+        for i in range(1, len(q)):
+            x = returns[i - 1]
+            q[i] = b0 + b1 * q[i - 1] + (b2 * x if x > 0 else -b3 * x)
+    elif spec == "IG":
+        b0, b1, b2 = params
+        for i in range(1, len(q)):
+            q[i] = -np.sqrt(b0 + b1 * q[i - 1] ** 2 + b2 * returns[i - 1] ** 2)
+    else:
+        raise ValueError(spec)
     return q
 
 
-def fit_caviar_sav(r_train: pd.Series, tau: float, burn: int = 100) -> dict:
-    """Minimise the mean check loss after a burn-in, several starting values (Block 05)."""
+def sav_path(params, returns: np.ndarray, q_start: float) -> np.ndarray:
+    """CAViaR-SAV recursion q[t] = b0 + b1 q[t-1] + b2 |r[t-1]| (Block 05)."""
+    return caviar_path(params, returns, q_start, "SAV")
+
+
+_CAVIAR_BOUNDS = {
+    "SAV": [(-.10, -1e-6), (.001, .999), (-3, 0)],
+    "AS": [(-.10, -1e-6), (.001, .999), (-3, 3), (-3, 0)],
+    "IG": [(1e-8, .01), (.001, .999), (0, 3)],
+}
+
+
+def fit_caviar(r_train: pd.Series, tau: float, spec: str = "SAV", burn: int = 100,
+               n_random: int = 300, n_best: int = 3, seed: int = 2026) -> dict:
+    """Minimise the mean check loss after a burn-in (Block 05).
+
+    Starting values follow Engle and Manganelli (2004): draw many random parameter
+    vectors inside the bounds, keep the n_best with the lowest loss, run Nelder-Mead
+    from each of them and keep the best end point. ``at_bound`` flags a persistence
+    parameter b1 at its upper bound (weak identification).
+    """
     y = r_train.to_numpy()
     q_start = float(np.quantile(y[:burn], tau))   # training-only initialisation
+    bounds = _CAVIAR_BOUNDS[spec]
 
     def objective(params):
-        e = y[burn:] - sav_path(params, y, q_start)[burn:]
+        q = caviar_path(params, y, q_start, spec)
+        if not np.all(np.isfinite(q)):
+            return 1e9
+        e = y[burn:] - q[burn:]
         return 1000 * np.mean(np.where(e < 0, (tau - 1) * e, tau * e))
 
+    rng = np.random.default_rng(seed)
+    lo, hi = np.array(bounds).T
+    draws = lo + (hi - lo) * rng.uniform(size=(n_random, len(bounds)))
+    losses = np.array([objective(p) for p in draws])
+    # the course workbook's start values and a high-persistence start are always tried as well
+    fixed = {"SAV": [[-.005, .75, -.2], [-1e-4, .98, -.02]],
+             "AS": [[-.005, .75, .1, -.3], [-1e-4, .98, .01, -.03]],
+             "IG": [[1e-4, .8, .3], [1e-6, .98, .02]]}[spec]
+    starts = list(draws[np.argsort(losses)[:n_best]]) + [np.array(p) for p in fixed]
+    opts = {"maxiter": 4000, "xatol": 1e-9, "fatol": 1e-10}
     best = None
-    for start in ([-.005, .75, -.2], [-.01, .5, -.4], [-.002, .9, -.1]):
-        fit = minimize(objective, start, method="Nelder-Mead",
-                       bounds=[(-.10, -1e-6), (.001, .995), (-3, 0)],
-                       options={"maxiter": 3000, "xatol": 1e-8, "fatol": 1e-10})
+    for start in starts:
+        fit = minimize(objective, start, method="Nelder-Mead", bounds=bounds, options=opts)
+        for _ in range(2):                          # Nelder-Mead restarts from its own end point
+            fit = minimize(objective, fit.x, method="Nelder-Mead", bounds=bounds, options=opts)
         if best is None or fit.fun < best.fun:
             best = fit
-    return {"params": best.x, "q_start": q_start, "loss": best.fun, "converged": bool(best.success)}
+    return {"spec": spec, "params": best.x, "q_start": q_start, "loss": best.fun,
+            "converged": bool(best.success), "at_bound": bool(best.x[1] > bounds[1][1] - 1e-3)}
+
+
+def fit_caviar_sav(r_train: pd.Series, tau: float, burn: int = 100) -> dict:
+    return fit_caviar(r_train, tau, "SAV", burn)
 
 
 def caviar_forecast(fit: dict, r: pd.Series) -> pd.Series:
-    return pd.Series(sav_path(fit["params"], r.to_numpy(), fit["q_start"]), index=r.index)
+    return pd.Series(caviar_path(fit["params"], r.to_numpy(), fit["q_start"], fit.get("spec", "SAV")),
+                     index=r.index)
 
 
 # ----------------------------------------------------------------------------- walk-forward engine
@@ -212,11 +276,12 @@ def walk_forward(r: pd.Series, first_forecast: int, refit_every: int | None = No
             block[("Q-L-ARCH(1)", f"VaR{tau}")] = qlarch_path(qp, path_sample).iloc[s - lo:]
             log.append({"refit": idx[s], "model": f"Q-L-ARCH(1) tau={tau}", "n_fit": len(fit_sample),
                         "b0": qp["Intercept"], "b1": qp["abs_lag1"]})
-            cv = fit_caviar_sav(fit_sample, tau)
-            block[("CAViaR-SAV", f"VaR{tau}")] = caviar_forecast(cv, path_sample).iloc[s - lo:]
-            log.append({"refit": idx[s], "model": f"CAViaR-SAV tau={tau}", "n_fit": len(fit_sample),
-                        "b0": cv["params"][0], "b1": cv["params"][1], "b2": cv["params"][2],
-                        "converged": cv["converged"]})
+            for spec in CAVIAR_SPECS:
+                cv = fit_caviar(fit_sample, tau, spec)
+                block[(f"CAViaR-{spec}", f"VaR{tau}")] = caviar_forecast(cv, path_sample).iloc[s - lo:]
+                log.append({"refit": idx[s], "model": f"CAViaR-{spec} tau={tau}", "n_fit": len(fit_sample),
+                            **{f"b{j}": v for j, v in enumerate(cv["params"])},
+                            "converged": cv["converged"], "at_bound": cv["at_bound"]})
         blocks.append(pd.DataFrame(block))
     out = pd.concat(blocks).sort_index(axis=1)
     out.columns = pd.MultiIndex.from_tuples(out.columns, names=["model", "quantity"])
@@ -267,6 +332,7 @@ def var_scorecard(r: pd.Series, fc: pd.DataFrame, tau: float, start=None, end=No
         d = pd.DataFrame({"r": r, "q": fc[col]}).loc[start:end].dropna()
         hit = d["r"] < d["q"]
         row = var_backtests(hit, tau)
+        row.update(dq_test(d["r"], d["q"], tau))
         row["mean check loss (pp)"] = 100 * check_loss(d["r"], d["q"], tau).mean()
         row["mean VaR (%)"] = 100 * d["q"].mean()
         es_col = (model, f"ES{tau}")
@@ -291,3 +357,74 @@ def vol_scorecard(r: pd.Series, fc: pd.DataFrame, start=None, end=None) -> pd.Da
                        "mean forecast vol (% p.a.)": 100 * np.sqrt(252 * d["h"].mean()),
                        "realised vol (% p.a.)": 100 * np.sqrt(252 * d["r2"].mean())}
     return pd.DataFrame(rows).T.sort_values("QLIKE")
+
+
+# ----------------------------------------------------------------------------- tests from the literature
+def dq_test(r, q, tau: float, lags: int = 4) -> dict:
+    """Dynamic quantile test of Engle and Manganelli (2004).
+
+    Hit[t] = 1{r[t] < q[t]} - tau is regressed on a constant, ``lags`` lagged hits and the
+    VaR forecast itself. Under a correct model all coefficients are zero:
+    DQ = Hit' X (X'X)^-1 X' Hit / (tau (1 - tau)) ~ chi2(k).
+    """
+    r, q = np.asarray(r), np.asarray(q)
+    hit = (r < q).astype(float) - tau
+    X = np.column_stack([np.ones(len(hit) - lags)] +
+                        [hit[lags - j:len(hit) - j] for j in range(1, lags + 1)] + [q[lags:]])
+    h = hit[lags:]
+    beta, *_ = np.linalg.lstsq(X, h, rcond=None)
+    dq = float(h @ X @ beta) / (tau * (1 - tau))
+    return {"DQ": dq, "DQ p-value": chi2.sf(dq, X.shape[1])}
+
+
+def fz0_loss(r, var, es, tau: float):
+    """FZ0 joint loss for (VaR, ES), Patton, Ziegel and Chen (2019); needs ES < VaR < 0. Lower is better."""
+    r, var, es = map(np.asarray, (r, var, es))
+    hit = (r <= var).astype(float)
+    return -hit * (var - r) / (tau * es) + var / es + np.log(-es) - 1
+
+
+def mcneil_frey_test(r, es, sigma, hit, n_boot: int = 5000, seed: int = 2026) -> dict:
+    """McNeil and Frey (2000): on violation days, standardised exceedance residuals
+    (r - ES) / sigma should have mean zero. One-sided bootstrap: H1 mean < 0, i.e. the
+    realised losses beyond VaR are larger than the ES forecast says.
+    """
+    hit = np.asarray(hit, dtype=bool)
+    e = ((np.asarray(r) - np.asarray(es)) / np.asarray(sigma))[hit]
+    if len(e) < 2:
+        return {"n exceedances": int(len(e)), "mean residual": np.nan, "MF p-value": np.nan}
+    t_obs = e.mean() / (e.std(ddof=1) / np.sqrt(len(e)))
+    rng = np.random.default_rng(seed)
+    centred = e - e.mean()
+    boot = rng.choice(centred, size=(n_boot, len(e)), replace=True)
+    t_boot = boot.mean(1) / (boot.std(1, ddof=1) / np.sqrt(len(e)) + 1e-12)
+    return {"n exceedances": int(len(e)), "mean residual": float(e.mean()),
+            "MF p-value": float(np.mean(t_boot <= t_obs))}
+
+
+def dm_test(loss_a, loss_b, h: int = 1) -> dict:
+    """Diebold-Mariano test of equal expected loss with the Harvey, Leybourne and Newbold (1997)
+    small-sample correction. d = loss_a - loss_b; a negative statistic means model a is better.
+    Two-sided p-value from Student-t(n-1).
+    """
+    d = np.asarray(loss_a) - np.asarray(loss_b)
+    n = len(d)
+    dc = d - d.mean()
+    lags = max(h - 1, int(np.floor(n ** (1 / 3))))        # Newey-West bandwidth
+    gamma = [dc @ dc / n] + [dc[k:] @ dc[:-k] / n for k in range(1, lags + 1)]
+    lrv = gamma[0] + 2 * sum((1 - k / (lags + 1)) * gamma[k] for k in range(1, lags + 1))
+    stat = d.mean() / np.sqrt(max(lrv, 1e-300) / n)
+    stat *= np.sqrt((n + 1 - 2 * h + h * (h - 1) / n) / n)
+    return {"mean loss diff": d.mean(), "DM stat": stat, "DM p-value": 2 * student_t.sf(abs(stat), n - 1)}
+
+
+def model_confidence_set(losses: pd.DataFrame, size: float = 0.10, reps: int = 5000,
+                         block_size: int = 5, seed: int = 2026) -> pd.DataFrame:
+    """Hansen, Lunde and Nason (2011) model confidence set via arch.bootstrap.MCS."""
+    from arch.bootstrap import MCS
+
+    mcs = MCS(losses, size=size, reps=reps, block_size=block_size, method="R", seed=seed)
+    mcs.compute()
+    out = mcs.pvalues.rename(columns={"Pvalue": "MCS p-value"})
+    out["in MCS"] = out.index.isin(mcs.included)
+    return out
