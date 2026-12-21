@@ -27,6 +27,16 @@
 \usepackage{lipsum}                     % placeholder text, remove when the text is written
 
 
+% Clickable links in colour: references to sections, figures and tables,
+% abbreviations (\ac links to the List of Abbreviations), citations and URLs.
+% The template hides links by default (hidelinks); this turns colours on.
+\hypersetup{
+  colorlinks = true,
+  linkcolor  = TUMBlue,   % sections, figures, tables, abbreviations, contents
+  citecolor  = TUMBlue,   % citations
+  urlcolor   = TUMBlue,   % web links
+}
+
 % Title page style: TUM logo and school/department header, but no page number
 % (the title page still counts as page I)
 \DeclareNewPageStyleByLayers{TUM.coverpage}{%
