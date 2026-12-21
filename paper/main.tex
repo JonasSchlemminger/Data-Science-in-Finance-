@@ -27,14 +27,16 @@
 \usepackage{lipsum}                     % placeholder text, remove when the text is written
 
 
-% Clickable links in colour: references to sections, figures and tables,
-% abbreviations (\ac links to the List of Abbreviations), citations and URLs.
-% The template hides links by default (hidelinks); this turns colours on.
+% Clickable links marked with thin coloured boxes (hyperref's classic style):
+% references to sections, figures, tables, abbreviations and contents in red,
+% citations in green, web links in cyan. The boxes only show in a PDF viewer,
+% not when printed. The template hides links by default (hidelinks).
 \hypersetup{
-  colorlinks = true,
-  linkcolor  = TUMBlue,   % sections, figures, tables, abbreviations, contents
-  citecolor  = TUMBlue,   % citations
-  urlcolor   = TUMBlue,   % web links
+  colorlinks      = false,
+  pdfborder       = {0 0 1},   % draw a 1pt box around every link
+  linkbordercolor = {1 0 0},   % red: sections, figures, tables, abbreviations, contents
+  citebordercolor = {0 1 0},   % green: citations
+  urlbordercolor  = {0 1 1},   % cyan: web links
 }
 
 % Title page style: TUM logo and school/department header, but no page number
