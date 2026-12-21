@@ -3,55 +3,46 @@ type: project-root
 tags: [dsf/project]
 ---
 
-# Seminar Project: Is this 1999 again?
+# Seminar Project: What if Situational Awareness had a risk department?
 
-> *Volatility and tail-risk dynamics of the AI boom versus the dot-com bubble*
+> *Risk models, backtests and risk rules for the July 2026 loss of Situational Awareness LP*
 
-**Research question**: Do AI-era technology stocks show the same conditional mean, volatility and tail-risk patterns as tech stocks during the dot-com boom, and do the risk models that would have been in use before the 2000 crash behave the same way today?
+**Research question**: Situational Awareness LP (SALP), Leopold Aschenbrenner's AI-focused hedge fund, lost about 67% net in July 2026. What would the course's risk models have shown on 1 July 2026, and would simple risk rules built on them (VaR limit, volatility targeting) have limited the July loss?
 
-We compare **risk profiles**. We do **not** predict whether AI is a bubble or when it ends.
+We do **not** explain why the loss happened and do not judge the fund. We ask what a risk department using standard models would have seen.
 
 ## Course chapters the project builds on
 | Chapter | Role in the project |
 |---|---|
-| [[04 Volatility and Tail Risk\|IV · Volatility]] | GARCH(1,1) and GJR-GARCH with Student-t shocks, AR(1) mean: persistence (α+β), leverage effect (γ), volatility level, tail thickness (ν). See groups 4.2–4.4. |
-| [[05 Quantile Regression and Conditional Tails\|V · Conditional Tails]] | Rolling one-day 1% / 5% VaR: GJR-GARCH-t (parametric), historical simulation (benchmark), CAViaR SAV and asymmetric slope (semiparametric). See groups 5.3–5.4. |
-| [[06 Validation and Model Comparison\|VI · Backtesting]] | Kupiec (UC), Christoffersen (IND / CC), quantile loss: which models fail, when, and whether failures cluster before the 2000 peak. See groups 6.2–6.4. |
+| [[01 Understanding Financial Data\|I · Financial Data]] | Portfolio returns of the 13F long book: moments, Jarque-Bera, concentration, drawdowns (Notebook 00). |
+| [[04 Volatility and Tail Risk\|IV · Volatility]] | GARCH-N, GARCH-t and GJR-GARCH estimated on data up to 30 Jun 2026: volatility level, persistence, fat tails. See groups 4.2–4.4. |
+| [[05 Quantile Regression and Conditional Tails\|V · Conditional Tails]] | One-day 5% VaR: HS250 (benchmark), GARCH-based (parametric), CAViaR SAV (semiparametric). See groups 5.3–5.4. |
+| [[06 Validation and Model Comparison\|VI · Backtesting]] | Kupiec (UC), Christoffersen (IND / CC), quantile loss for VaR; QLIKE for volatility. See groups 6.2–6.4. |
 
-Chapters I–III enter as supporting steps: descriptive statistics, Jarque-Bera and the ACF of returns and squared returns (I), and ARMA by BIC, Ljung-Box and a rolling AR(1) for momentum (II–III).
+Chapters II–III enter as supporting steps (conditional mean close to zero, Ljung-Box).
 
 ## Data
-Daily adjusted closes from Yahoo Finance, converted to daily log returns in %.
+- **Holdings**: SEC Form 13F-HR for 30 Jun 2026 (CIK 0002045724, USD 20.24 bn; SNDK + MU ≈ 56%). Long book of 20 stocks; CBRS, WYFI, SHAZ dropped (too short a history), weights rescaled and fixed at 30 Jun.
+- **Prices**: daily adjusted closes from Yahoo Finance, common sample 31 Mar 2025 – 11 Dec 2026, 314 training days up to 30 Jun 2026.
+- **Not in the 13F**: shorts (proxied by IGV), leverage (scenario 1.6x long / 1.0x short), non-US stocks, private stakes.
 
-| Era | Sample | Boom start | Stocks |
-|---|---|---|---|
-| Dot-com | 1995–2002 | 9 Aug 1995 (Netscape IPO) | CSCO, INTC, ORCL, MSFT, QCOM |
-| AI | 2020–today | 30 Nov 2022 (ChatGPT) | NVDA, AMD, AVGO, MSFT, SMH |
-
-- Benchmarks: Nasdaq-100, S&P 500. MSFT appears in both eras and serves as a control.
-- The eras are aligned in **event time** (trading days since boom start).
-
-## Hypotheses
-- **H1**: volatility persistence is high in both eras (α+β ≈ 0.98–0.99), but the volatility *level* rose in the final 12 months before the 2000 peak.
-- **H2**: the leverage effect (GJR γ) is weaker during booms.
-- **H3**: VaR models fitted in calm boom phases under-predict crash losses, and violation clustering (failing Christoffersen) precedes the 2000 peak.
+## Design
+- Estimate on training data up to 30 Jun 2026, forecast one day ahead from 1 Jul to 30 Sep 2026 using only information up to the day before. Expanding and rolling re-estimation as robustness checks.
+- Risk rules (calibrated on training data only): fixed exposure vs VaR limit vs volatility targeting, walked through day by day.
 
 ## Caveats
-- **No AI crash yet**: a crash backtest exists only for 2000–2002.
-- **Survivorship bias**: the dot-com sample uses surviving large caps; indices partly address this.
-- **Market structure** differs between eras (decimalisation, ETFs, index concentration).
-- **Event dates** are conventions, so we run robustness checks with alternative dates.
+- **One fund, one crash**: the advisor asked us to generalise the findings as far as possible.
+- **13F snapshot**: fixed weights, no shorts or intra-quarter trades; only the Q2 2026 filing (and Q3 for 30 Sep) is available before the paper deadline.
+- **Short sample**: 314 training days for GARCH and CAViaR; about 60 test days, so about 3 expected 5% VaR violations.
 
 ## Status and deadlines
 | What | When |
 |---|---|
-| ✅ Data pipeline, first GARCH / GJR comparison | done |
-| Project consultation (Zoom) + register for presentation | **15 Dec 2026** |
-| Descriptives, conditional mean | 16–22 Dec |
-| Rolling VaR, CAViaR | 23 Dec – 2 Jan |
-| Backtests, robustness, results | 3–8 Jan 2027 |
+| ✅ Holdings, prices, descriptive notebook | done |
+| ✅ Project consultation, topic approved | 15 Dec 2026 |
+| Risk models and backtests (branch `salp-risk-models`) | in progress |
 | **Paper** (max. 30 pages) | **12 Jan 2027, 23:59** |
 | **Slides** | **17 Jan 2027, 23:59** |
 | Final presentation | 19 Jan 2027 |
 
-Full proposal: `docs/proposal.md` in the project repository. Consultation prep: `docs/advisor_meeting_2026-12-15.md`.
+Project spec: `docs/salp_alternative.md` in the project repository. Consultation prep and notes: `docs/advisor_meeting_2026-12-15.md`.
