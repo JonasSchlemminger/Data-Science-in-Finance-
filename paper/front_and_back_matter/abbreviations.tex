@@ -1,0 +1,22 @@
+\section*{List of Abbreviations}
+\addcontentsline{toc}{section}{List of Abbreviations}
+
+% How to use:
+%   - define every abbreviation here once with \acro{SHORT}{Long form}
+%   - in the text write \ac{SHORT}: the first use prints "Long form (SHORT)",
+%     later uses print "SHORT"; \acp{SHORT} gives the plural
+%   - only abbreviations used with \ac somewhere in the text appear in this list
+%   - keep entries in alphabetical order; the long form must not contain
+%     abbreviations itself
+%   - the optional argument [CAViaR...] sets the width of the left column:
+%     put the longest abbreviation there
+
+\begin{acronym}[CAViaR\qquad]
+  \setlength{\itemsep}{0.7em}
+  \acro{CAViaR}{Conditional Autoregressive Value at Risk}
+  \acro{GARCH}{Generalised Autoregressive Conditional Heteroskedasticity}
+  \acro{GJR}{Glosten-Jagannathan-Runkle}
+  \acro{HS}{Historical Simulation}
+  \acro{SALP}{Situational Awareness Limited Partnership}
+  \acro{VaR}{Value at Risk}
+\end{acronym}

@@ -1,0 +1,129 @@
+%%
+% Seminar paper, Data Science in Finance (TUM School of Management, WS 2026/27)
+%
+% Uses the tumarticle class of the TUM templates
+% (https://gitlab.lrz.de/latex4ei/tum-templates), which is based on the
+% KOMA-Script class scrartcl: one-sided, no forced blank pages, sections
+% instead of chapters. The class files live in tum/ (see latexmkrc).
+%
+% File structure
+%   content_folder/         0_Abstract ... 6_Conclusion, one file per section
+%   front_and_back_matter/  title page, abbreviations, appendix, declaration of AI usage
+%   bib/                    one .bib file per section that cites sources
+%   figures/                images included with \includegraphics{figures/...}
+%%
+
+\documentclass[
+  a4paper,            % paper size
+  english,            % document language (english, german)
+  11pt,               % base font size
+  listof=totoc,       % list of figures and list of tables appear in the table of contents
+]{tumarticle}
+
+% load additional packages
+\usepackage[round,authoryear]{natbib}   % author-year citations: \citet, \citep
+\usepackage[printonlyused]{acronym}     % abbreviations: \ac{VaR}, list shows only used ones
+\usepackage{booktabs}                   % \toprule, \midrule, \bottomrule in tables
+\usepackage{lipsum}                     % placeholder text, remove when the text is written
+
+
+% Title page style: TUM logo and school/department header, but no page number
+% (the title page still counts as page I)
+\DeclareNewPageStyleByLayers{TUM.coverpage}{%
+  TUM.head.tumlogo.oneside,%
+  TUM.head.tumlogo.odd,%
+  TUM.head.tumlogo.even,%
+  TUM.head.headline.oneside,%
+  TUM.head.headline.odd,%
+  TUM.head.headline.even,%
+}
+
+% Dotted leaders from section titles to page numbers in the table of contents
+% (and the List of Appendices), as in the List of Figures
+\DeclareTOCStyleEntry[linefill=\TOCLineLeaderFill]{tocline}{section}
+
+
+% List of Appendices
+% Start every appendix with \appendixsection{Title} instead of \section{Title}:
+% it starts a new page, numbers the appendix (A, B, ...) and adds it to the
+% List of Appendices and to the table of contents.
+\newcommand*{\listofappendicesname}{List of Appendices}
+\addtotoclist[\jobname]{loa}
+\setuptoc{loa}{totoc}
+\newcommand*{\listofappendices}{\listoftoc[\listofappendicesname]{loa}}
+\newcommand{\appendixsection}[1]{%
+  \clearpage
+  \section{#1}%
+  \addcontentsline{loa}{section}{\protect\numberline{\thesection}#1}%
+}
+
+
+% paper metadata (used for the PDF properties; the cover page itself is
+% front_and_back_matter/titlepage.tex)
+\title{What if Situational Awareness Had a Risk Department?}
+\subtitle{Risk Models, Backtests and Risk Rules for the July 2026 Loss of Situational Awareness LP}
+
+\author{Jonas Schlemminger}
+\author{Nick Hölker}
+\author{Louis Gentzsch}
+
+\begin{document}
+
+% ---------------------------------------------------------------- front matter
+% every part on its own page, numbered I, II, III, ...
+\pagenumbering{Roman}
+\input{front_and_back_matter/titlepage.tex}
+\clearpage
+
+\section*{Abstract}
+\input{content_folder/0_Abstract.tex}
+\clearpage
+
+\tableofcontents
+\clearpage
+
+\listoffigures
+\clearpage
+
+\listoftables
+\clearpage
+
+\input{front_and_back_matter/abbreviations.tex}
+\clearpage
+
+\listofappendices
+\clearpage
+
+
+
+
+% ---------------------------------------------------------------- main text
+% every section on its own page, numbered 1, 2, 3, ... from the introduction on
+\pagenumbering{arabic}
+\input{content_folder/1_Introduction.tex}
+\clearpage
+\input{content_folder/2_Theoretical_Background.tex}
+\clearpage
+\input{content_folder/3_Methodology.tex}
+\clearpage
+\input{content_folder/4_Results.tex}
+\clearpage
+\input{content_folder/5_Discussion.tex}
+\clearpage
+\input{content_folder/6_Conclusion.tex}
+
+
+
+
+% ---------------------------------------------------------------- back matter
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{bib/2_Theoretical_Background,bib/3_Methodology}
+
+\appendix
+\input{front_and_back_matter/appendix.tex}
+
+\clearpage
+\input{front_and_back_matter/declaration_ai_usage.tex}
+
+\end{document}
