@@ -1,7 +1,7 @@
-"""Settings for the Situational Awareness LP (SALP) replication.
+"""Settings for the Situational Awareness LP (SALP) project.
 
-Kept separate from config.py so the dot-com vs AI pipeline is not affected.
-Research idea: "What if Situational Awareness had a risk department?"
+Research question: "What if Situational Awareness had a risk department?"
+Shared paths (ROOT, FIGURES, TABLES) live in config.py.
 """
 from config import ROOT, TABLES
 

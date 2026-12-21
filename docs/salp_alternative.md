@@ -1,6 +1,6 @@
-# Alternative topic: "What if Situational Awareness had a risk department?"
+# Seminar topic: "What if Situational Awareness had a risk department?"
 
-Status: idea / data preparation. The main project (dot-com vs AI boom) is unaffected.
+Status: approved seminar topic (Dec 2026). This is the project spec.
 
 ## Question
 
