@@ -11,3 +11,6 @@ data/raw/*.csv
 # Obsidian: personal window state and the local macOS launcher stay local
 Obsidian_context_vault/.obsidian/workspace*.json
 Obsidian_context_vault/*.app/
+# paper/ is its own git repo synced with Overleaf (sharelatex.tum.de); only the placeholder is tracked here
+paper/*
+!paper/.gitkeep
