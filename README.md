@@ -36,7 +36,7 @@ results/
   tables/        tables (CSV)
 notebooks/       analysis notebooks (salp_00 ...)
 paper/           LaTeX / Overleaf export of the paper
-Obsidian_context_vault/  course notes (lectures 01–06) + project overview; open the folder as a vault in Obsidian
+Obsidian-DS-Finance/  course notes (lectures 01–06) + project overview; open the folder as a vault in Obsidian
 ```
 
 ## Quick start

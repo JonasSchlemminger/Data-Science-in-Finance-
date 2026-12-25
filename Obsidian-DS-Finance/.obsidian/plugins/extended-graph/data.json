@@ -88,6 +88,13 @@
     "collapse-color-groups": false,
     "colorGroups": [
       {
+        "query": "path:\"00 Seminar Project\"",
+        "color": {
+          "a": 1,
+          "rgb": 16734815
+        }
+      },
+      {
         "query": "path:\"00 Data Science in Finance\"",
         "color": {
           "a": 1,
