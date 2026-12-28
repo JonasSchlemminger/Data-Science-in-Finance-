@@ -21,6 +21,9 @@ We do **not** explain why the loss happened and do not judge the fund. We ask wh
 
 Chapters II–III enter as supporting steps (conditional mean close to zero, Ljung-Box).
 
+## Project notes
+- [[P.1 Machine Learning Models|Machine Learning Models]]: tree family overview, models suited to the task (HAR, LightGBM), what is not suited.
+
 ## Data
 - **Holdings**: SEC Form 13F-HR for 30 Jun 2026 (CIK 0002045724, USD 20.24 bn; SNDK + MU ≈ 56%). Long book of 20 stocks; CBRS, WYFI, SHAZ dropped (too short a history), weights rescaled and fixed at 30 Jun.
 - **Prices**: daily adjusted closes from Yahoo Finance, common sample 31 Mar 2025 – 11 Dec 2026, 314 training days up to 30 Jun 2026.
