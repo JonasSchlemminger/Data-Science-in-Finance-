@@ -9,3 +9,40 @@
 \subsection{Risk-Based Exposure Rules}
 \label{sec:lit-rules}
 \todo{Evidence on volatility targeting and VaR limits, including the criticism of their effect.}
+
+\subsection{Forecasting Volatility and VaR: Econometric vs Machine-Learning Models}
+\label{sec:lit-models}
+% Guideline: about half a page, four short paragraphs. Remove the \todo notes once written.
+
+\todo{Paragraph 1 -- Econometric models as the standard (3--4 sentences).
+GARCH-type models capture volatility clustering; CAViaR models the tail quantile directly
+without a distributional assumption; comparison studies tend to find that models with fat tails
+and asymmetry beat historical simulation.
+Papers: Bollerslev (1986) [\texttt{bollerslev1986}]; Engle and Manganelli (2004) [\texttt{engle2004caviar}];
+Bollerslev et al.\ (2018) [\texttt{bollerslev2018}];
+not yet in the bib: Kuester, Mittnik and Paolella (2006), ``Value-at-Risk Prediction: A Comparison
+of Alternative Strategies'', J.\ Financial Econometrics;
+Hansen and Lunde (2005), ``A Forecast Comparison of Volatility Models: Does Anything Beat a
+GARCH(1,1)?'', J.\ Applied Econometrics.}
+
+\todo{Paragraph 2 -- How forecasts are compared (2--3 sentences).
+Squared returns are a noisy proxy for variance, so robust loss functions such as QLIKE are preferred;
+formal tests compare models. This justifies our evaluation choices in \cref{sec:methodology}.
+Papers: Patton (2011) [\texttt{patton2011}]; Diebold and Mariano (1995) [\texttt{diebold1995}];
+Hansen, Lunde and Nason (2011) [\texttt{hansen2011mcs}]; for VaR backtests Kupiec (1995)
+[\texttt{kupiec1995}] and Christoffersen (1998) [\texttt{christoffersen1998}].}
+
+\todo{Paragraph 3 -- Machine learning as a challenger (3--4 sentences).
+HAR is the simple, strong benchmark; gradient-boosted trees (LightGBM) can use nonlinear effects
+and many predictors; check what Branco et al.\ find on whether ML beats linear models.
+Papers: Corsi (2009) [\texttt{corsi2009har}]; Ke et al.\ (2017) [\texttt{ke2017lightgbm}];
+Branco, Rubesam and Zevallos (2024) [\texttt{branco2024}];
+not yet in the bib: Christensen, Siggaard and Veliyev (2023), ``A Machine Learning Approach to
+Volatility Forecasting'', J.\ Financial Econometrics.}
+
+\todo{Paragraph 4 -- The gap (2--3 sentences).
+The evidence comes from broad indices and long samples. Open: do the rankings hold for a short,
+concentrated portfolio in a crash, and does the more accurate forecast also give the better risk
+decision (link to \cref{sec:lit-rules})? This motivates our second research question.
+Papers: Moreira and Muir (2017) [\texttt{moreira2017}] for the economic value of volatility forecasts;
+Xu (2026) [\texttt{xu2026}] for concentration and leverage.}
