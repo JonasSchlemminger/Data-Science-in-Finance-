@@ -1,6 +1,7 @@
 ---
 type: root
 tags: [dsf/root]
+size: 400
 ---
 
 # Data Science in Finance

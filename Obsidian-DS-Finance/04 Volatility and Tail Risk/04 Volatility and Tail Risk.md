@@ -4,6 +4,7 @@ type: chapter
 chapter: "IV"
 lecture: "04. Modeling Conditional Volatility"
 tags: [dsf/chapter]
+size: 250
 ---
 
 # IV · Volatility and Tail Risk

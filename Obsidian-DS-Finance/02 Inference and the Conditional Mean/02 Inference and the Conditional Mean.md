@@ -4,6 +4,7 @@ type: chapter
 chapter: "II"
 lecture: "02. Inference & the Conditional Mean"
 tags: [dsf/chapter]
+size: 250
 ---
 
 # II · Inference and the Conditional Mean

@@ -4,6 +4,7 @@ type: chapter
 chapter: "III"
 lecture: "03. Time Series & Forecasting"
 tags: [dsf/chapter]
+size: 250
 ---
 
 # III · Time Series and Forecasting

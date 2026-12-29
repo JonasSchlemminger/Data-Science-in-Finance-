@@ -2,6 +2,7 @@
 up: "[[00 Seminar Project]]"
 type: project-topic
 tags: [dsf/project]
+size: 160
 ---
 
 # Machine Learning Models

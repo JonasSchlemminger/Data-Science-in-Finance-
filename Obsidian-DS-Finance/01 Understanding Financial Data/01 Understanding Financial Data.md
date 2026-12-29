@@ -4,6 +4,7 @@ type: chapter
 chapter: "I"
 lecture: "01. Understanding Financial Data (10 Nov 2026)"
 tags: [dsf/chapter]
+size: 250
 ---
 
 # I · Understanding Financial Data

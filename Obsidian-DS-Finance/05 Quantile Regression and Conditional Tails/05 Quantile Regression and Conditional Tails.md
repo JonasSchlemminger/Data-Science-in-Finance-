@@ -4,6 +4,7 @@ type: chapter
 chapter: "V"
 lecture: "05. Quantile Regression and Conditional Tails"
 tags: [dsf/chapter]
+size: 250
 ---
 
 # V · Quantile Regression and Conditional Tails

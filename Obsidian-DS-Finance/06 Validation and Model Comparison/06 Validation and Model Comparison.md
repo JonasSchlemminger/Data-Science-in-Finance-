@@ -4,6 +4,7 @@ type: chapter
 chapter: "VI"
 lecture: "06. Forecast Evaluation and Backtesting"
 tags: [dsf/chapter]
+size: 250
 ---
 
 # VI · Validation and Model Comparison

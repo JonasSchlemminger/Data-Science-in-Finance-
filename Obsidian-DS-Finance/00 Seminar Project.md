@@ -1,9 +1,11 @@
 ---
 type: project-root
 tags: [dsf/project]
+size: 300
 ---
 
 # Seminar Project: What if Situational Awareness had a risk department?
+[[00 Data Science in Finance]]
 
 > *Risk models, backtests and risk rules for the July 2026 loss of Situational Awareness LP*
 
@@ -11,15 +13,7 @@ tags: [dsf/project]
 
 We do **not** explain why the loss happened and do not judge the fund. We ask what a risk department using standard models would have seen.
 
-## Course chapters the project builds on
-| Chapter | Role in the project |
-|---|---|
-| [[01 Understanding Financial Data\|I · Financial Data]] | Portfolio returns of the 13F long book: moments, Jarque-Bera, concentration, drawdowns (Notebook 00). |
-| [[04 Volatility and Tail Risk\|IV · Volatility]] | GARCH-N, GARCH-t and GJR-GARCH estimated on data up to 30 Jun 2026: volatility level, persistence, fat tails. See groups 4.2–4.4. |
-| [[05 Quantile Regression and Conditional Tails\|V · Conditional Tails]] | One-day 5% VaR: HS250 (benchmark), GARCH-based (parametric), CAViaR SAV (semiparametric). See groups 5.3–5.4. |
-| [[06 Validation and Model Comparison\|VI · Backtesting]] | Kupiec (UC), Christoffersen (IND / CC), quantile loss for VaR; QLIKE for volatility. See groups 6.2–6.4. |
 
-Chapters II–III enter as supporting steps (conditional mean close to zero, Ljung-Box).
 
 ## Project notes
 - [[P.1 Machine Learning Models|Machine Learning Models]]: tree family overview, models suited to the task (HAR, LightGBM), what is not suited.
