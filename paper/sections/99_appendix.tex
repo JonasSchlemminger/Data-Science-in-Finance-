@@ -1,19 +1,81 @@
+% Each appendix section starts on a new page: put \clearpage before every new \section here.
+
+\clearpage
 \section{Positions}
 \label{app:positions}
-\todo{Full list of the 23 positions with weights.}
 
+\Cref{tab:positions} lists all positions of the Form 13F-HR filing of Situational Awareness LP for 30 June 2026.
+The 13F weight is the share of a position in the 23 share positions.
+CBRS, WYFI and SHAZ are excluded from the modelled long book because their price history is too short;
+the weights of the remaining 20 stocks are rescaled to sum to one and held fixed.
+The three option rows are reported as the value of the underlying shares and are not modelled.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Holdings of Situational Awareness LP on 30 June 2026 (Form 13F-HR)}
+\label{tab:positions}
+\begin{tabular}{rllrrrr}
+\toprule
+ & Ticker & Issuer & Shares & Value & \multicolumn{2}{c}{Weight (\%)} \\
+\cmidrule(lr){6-7}
+ & & & & (USD m) & 13F & Long book \\
+\midrule
+1 & SNDK & Sandisk & 2{,}495{,}344 & 5{,}673.7 & 28.13 & 28.89 \\
+2 & MU & Micron Technology & 4{,}828{,}786 & 5{,}573.8 & 27.64 & 28.38 \\
+3 & BE & Bloom Energy & 6{,}272{,}808 & 1{,}898.8 & 9.41 & 9.67 \\
+4 & TSM & Taiwan Semiconductor (ADR) & 2{,}649{,}035 & 1{,}265.1 & 6.27 & 6.44 \\
+5 & NBIS & Nebius Group & 4{,}464{,}260 & 1{,}232.9 & 6.11 & 6.28 \\
+6 & CRWV & CoreWeave & 7{,}479{,}558 & 744.5 & 3.69 & 3.79 \\
+7 & CORZ & Core Scientific & 26{,}008{,}473 & 665.6 & 3.30 & 3.39 \\
+8 & STM & STMicroelectronics & 7{,}802{,}700 & 584.3 & 2.90 & 2.98 \\
+9 & APLD & Applied Digital & 15{,}384{,}616 & 469.0 & 2.33 & 2.39 \\
+10 & RIOT & Riot Platforms & 17{,}100{,}000 & 468.2 & 2.32 & 2.38 \\
+11 & SHAZ & SharonAI Holdings & 5{,}396{,}127 & 456.8 & 2.27 & excl. \\
+12 & IREN & IREN & 9{,}474{,}099 & 433.2 & 2.15 & 2.21 \\
+13 & CLSK & CleanSpark & 12{,}276{,}139 & 178.6 & 0.89 & 0.91 \\
+14 & KEEL & Keel Infrastructure & 26{,}451{,}393 & 151.8 & 0.75 & 0.77 \\
+15 & SEI & Solaris Energy Infrastructure & 1{,}129{,}621 & 90.9 & 0.45 & 0.46 \\
+16 & WYFI & WhiteFiber & 1{,}757{,}600 & 68.3 & 0.34 & excl. \\
+17 & BTDR & Bitdeer Technologies & 3{,}439{,}450 & 54.6 & 0.27 & 0.28 \\
+18 & TE & T1 Energy & 4{,}900{,}000 & 46.5 & 0.23 & 0.24 \\
+19 & HIVE & HIVE Digital Technologies & 9{,}133{,}726 & 33.2 & 0.16 & 0.17 \\
+20 & BW & Babcock \& Wilcox & 2{,}027{,}451 & 28.6 & 0.14 & 0.15 \\
+21 & PUMP & ProPetro Holding & 1{,}960{,}382 & 28.1 & 0.14 & 0.14 \\
+22 & VSH & Vishay Intertechnology & 375{,}000 & 20.2 & 0.10 & 0.10 \\
+23 & CBRS & Cerebras Systems & 10{,}000 & 2.2 & 0.01 & excl. \\
+\midrule
+ & & Share positions & & 20{,}169.0 & 100.00 & 100.00 \\
+\midrule
+-- & BE & Bloom Energy, call & 145{,}800 & 44.1 & -- & -- \\
+-- & TSM & Taiwan Semiconductor, call & 50{,}000 & 23.9 & -- & -- \\
+-- & INFY & Infosys (ADR), put & 500{,}000 & 5.2 & -- & -- \\
+\midrule
+ & & Total filing & & 20{,}242.3 & & \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.5ex}
+\footnotesize\raggedright
+Source: SEC Form 13F-HR, CIK 0002045724. Long-book weights: 20 stocks after excluding CBRS, WYFI and SHAZ (excl.).
+\end{table}
+
+\clearpage
 \section{Data Checks}
 \label{app:datachecks}
 \todo{Split and price checks.}
 
+\clearpage
 \section{Additional Models}
 \label{app:models}
 \todo{GARCH-N, Q-L-ARCH.}
 
+\clearpage
 \section{Robustness Tables}
 \label{app:robustness}
 \todo{...}
 
+\clearpage
 \section{Code}
 \label{app:code}
 \todo{Link to the repository and how to reproduce the results.}
