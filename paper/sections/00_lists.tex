@@ -1,0 +1,36 @@
+% List of Figures, List of Tables, List of Abbreviations, List of Appendices
+% Load in main.tex directly after \tableofcontents \clearpage:
+%   \input{sections/00_lists}
+
+\KOMAoptions{listof=totoc}   % show the lists in the table of contents
+
+% List of Appendices: collects every \section after \appendix automatically
+\addtotoclist[\jobname]{loa}
+\setuptoc{loa}{totoc}
+\let\origappendix\appendix
+\renewcommand{\appendix}{%
+  \origappendix
+  \let\origaddsectiontocentry\addsectiontocentry
+  \renewcommand{\addsectiontocentry}[2]{%
+    \origaddsectiontocentry{##1}{##2}%
+    \addcontentsline{loa}{section}{\protect\numberline{##1}##2}}}
+
+\listoffigures
+\listoftables
+\clearpage
+
+% Abbreviations are typed by hand: add a line for every new one, keep A-Z
+\addsec{List of Abbreviations}
+\begin{tabular}{@{}ll@{}}
+CAViaR & Conditional Autoregressive Value at Risk \\
+ES     & Expected Shortfall \\
+GARCH  & Generalised Autoregressive Conditional Heteroskedasticity \\
+GJR    & Glosten-Jagannathan-Runkle \\
+HAR    & Heterogeneous Autoregressive \\
+HS     & Historical Simulation \\
+SALP   & Situational Awareness LP \\
+VaR    & Value-at-Risk \\
+\end{tabular}
+
+\listoftoc[List of Appendices]{loa}
+\clearpage
