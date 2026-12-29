@@ -1,0 +1,29 @@
+% Target: about 3 pages
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Forecasting Design}
+\label{sec:method-design}
+\todo{One-day VaR at \SI{5}{\percent}, estimation on training data only, daily update.}
+
+\subsection{Risk Models}
+\label{sec:method-models}
+\todo{HS250, GARCH-t, CAViaR-SAV: specification only.}
+% Example equation:
+\begin{equation}
+  \sigma_t^2 = \omega + \alpha\,\varepsilon_{t-1}^2 + \beta\,\sigma_{t-1}^2
+  \label{eq:garch}
+\end{equation}
+
+\subsection{Risk Management Rules}
+\label{sec:method-rules}
+\todo{VaR limit with exposure scaling plus a second rule. Calibration on training data only,
+implementation on the following day, cash earns the risk-free rate.}
+
+\subsection{Comparison Strategies}
+\label{sec:method-benchmarks}
+\todo{Fixed exposure ($1.0\times$ and $1.6\times$) and static exposure with the same average.}
+
+\subsection{Evaluation}
+\label{sec:method-evaluation}
+\todo{Kupiec, Christoffersen, quantile loss; July return, maximum drawdown, quarterly return, turnover.}

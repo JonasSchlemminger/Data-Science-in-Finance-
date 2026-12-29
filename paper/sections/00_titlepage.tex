@@ -1,0 +1,25 @@
+% Title page in the TUM layout: Dreizeiler top left, logo top right.
+\begin{titlepage}
+  \begin{tikzpicture}[remember picture, overlay]
+    % Dreizeiler (course / school / university)
+    \node[anchor=north west, align=left, text=tumblue,
+          font=\fontsize{9}{11}\selectfont]
+      at ([xshift=2.5cm, yshift=-2cm]current page.north west)
+      {\reportcourse\\ \reportschool\\ \reportuni};
+    % TUM logo
+    \node[anchor=north east, inner sep=0]
+      at ([xshift=-2.5cm, yshift=-2cm]current page.north east)
+      {\includegraphics[height=1.1cm]{tum_logo}};
+    % Title block
+    \node[anchor=north west, align=left, text width=\textwidth]
+      at ([xshift=2.5cm, yshift=-8cm]current page.north west)
+      {{\Large \reporttype}\\[4mm]
+       {\raggedright\hyphenpenalty10000\relax\huge\bfseries\color{tumblue}\reporttitle\par}\vspace{4mm}
+       {\Large \reportsubtitle\par}\vspace{1.5cm}
+       {\large\bfseries \renewcommand{\\}{\par}\reportauthors\par}};
+    % Bottom block
+    \node[anchor=south west, align=left, text=tumgray]
+      at ([xshift=2.5cm, yshift=2.5cm]current page.south west)
+      {\reportsemester\\ Submission: \reportdate};
+  \end{tikzpicture}
+\end{titlepage}

@@ -1,0 +1,75 @@
+% =====================================================================
+%  Preamble: packages and layout. Normally no need to touch this.
+% =====================================================================
+
+% --- Encoding, language, fonts (TUM: Helvetica/Arial throughout) ----
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}        % for German: [ngerman]
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[italic]{mathastext}    % maths letters in the text font
+\usepackage{microtype}
+\usepackage{csquotes}
+
+% --- TUM colours (corporate design) ----------------------------------
+\usepackage{xcolor}
+\definecolor{tumblue}{RGB}{0,101,189}       % TUM Blau, Pantone 300
+\definecolor{tumdarkblue}{RGB}{0,51,89}     % Sekundaerblau dunkel
+\definecolor{tumsecblue}{RGB}{0,82,147}     % Sekundaerblau
+\definecolor{tumlightblue}{RGB}{100,160,200}
+\definecolor{tumgray}{RGB}{128,128,128}
+\definecolor{tumorange}{RGB}{227,114,34}    % accent
+\definecolor{tumgreen}{RGB}{162,173,0}      % accent
+
+% --- Page layout -----------------------------------------------------
+\usepackage[top=3.2cm, bottom=2.5cm, left=2.5cm, right=2.5cm,
+            headheight=1cm, headsep=0.8cm]{geometry}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{scrlayer-scrpage}
+\pagestyle{scrheadings}
+\clearpairofpagestyles
+\ihead{\begin{tabular}[b]{@{}l@{}}\reportschool\\ \reportcourse\end{tabular}}
+\ohead{\raisebox{-0.1cm}{\includegraphics[height=0.75cm]{tum_logo}}}
+\ofoot*{\pagemark}
+\ifoot{\shorttitle}
+\setkomafont{pagehead}{\normalfont\footnotesize\color{tumblue}}
+\setkomafont{pagefoot}{\normalfont\footnotesize\color{tumgray}}
+\setkomafont{pagenumber}{\footnotesize\color{tumgray}}
+\KOMAoptions{headsepline=0.5pt}
+\addtokomafont{headsepline}{\color{tumblue}}
+
+% --- Headings in TUM blue --------------------------------------------
+\setkomafont{disposition}{\bfseries\color{tumblue}}
+\setkomafont{section}{\Large\bfseries\color{tumblue}}
+\setkomafont{subsection}{\large\bfseries\color{tumdarkblue}}
+
+% --- Figures, tables, maths, units -----------------------------------
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[font=small, labelfont={bf,color=tumblue}]{caption}
+\usepackage{subcaption}
+\usepackage{amsmath, amssymb}
+\usepackage{siunitx}
+\sisetup{per-mode=symbol, group-separator={,}}
+\usepackage{enumitem}
+\setlist{nosep}
+
+% --- Bibliography ----------------------------------------------------
+\usepackage[backend=biber, style=authoryear, maxcitenames=2, uniquename=false, uniquelist=false]{biblatex}
+
+% --- Links and cross references (load last) --------------------------
+\usepackage[colorlinks, allcolors=tumsecblue]{hyperref}
+\hypersetup{pdftitle={\reporttitle}}
+\usepackage[capitalise, noabbrev]{cleveref}
+
+\usepackage{tikz}
+
+% --- Small helpers ---------------------------------------------------
+% \todo{...} marks open points in red. Remove before submission.
+% Placeholder box for figures that do not exist yet.
+\newcommand{\figplaceholder}[1]{\fbox{\parbox[c][5cm][c]{0.85\linewidth}{\centering\color{tumgray}#1}}}
+% Hypotheses H1-H3
+\newcommand{\hyp}[2]{\par\noindent\textbf{#1:}~#2\par}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{TODO:} #1}}

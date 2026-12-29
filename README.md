@@ -35,7 +35,7 @@ results/
   figures/       plots for the paper
   tables/        tables (CSV)
 notebooks/       analysis notebooks (salp_00 ...)
-paper/           LaTeX / Overleaf export of the paper
+paper/           LaTeX source of the paper, synced with the TUM Overleaf project
 Obsidian-DS-Finance/  course notes (lectures 01–06) + project overview; open the folder as a vault in Obsidian
 ```
 
