@@ -2,7 +2,7 @@
 \section{Introduction}
 \label{sec:introduction}
 
-In July 2026, Situational Awareness LP (SALP), the AI-focused hedge fund that
+In July 2026, \ac{SALP}, the \acs{AI}-focused hedge fund that
 Leopold Aschenbrenner named after his essay on the path to artificial general
 intelligence \citep{aschenbrenner2024}, lost \SI{67}{\percent} of its
 portfolio value in a single month \citep{sen2026july}. At the end of the
@@ -10,12 +10,12 @@ month it sold the bulk of its stock portfolio to Citadel and removed all
 leverage \citep{sen2026citadel,sen2026july}. In a letter to investors,
 Aschenbrenner wrote that the fund had come \enquote{closer to permanent capital
 impairment than is acceptable to us} \citep[quoted in][]{sen2026july}. We
-ask: \emph{had the fund already had a risk department, would standard risk
-models have seen the danger coming, and would a rule built on them have limited
-the loss?}
+ask: \emph{To what extent could standard risk models have signalled the risk of a
+highly concentrated equity portfolio before the July 2026 sell-off, and would
+exposure rules based on their forecasts have limited the loss?}
 
 The question matters beyond one fund. On 30~June 2026, two memory-chip stocks
-made up \SI{57}{\percent} of SALP's disclosed long book and contributed about
+made up \SI{57}{\percent} of \ac{SALP}'s disclosed long book and contributed about
 two thirds of its variance. In such thematic, concentrated and leveraged
 portfolios, the relevant risk is that stocks crash together
 \citep{chabiyo2022}, and earlier failures such as Long-Term Capital
@@ -23,29 +23,28 @@ Management and Archegos show that losses often arise between measuring risk and
 acting on it \citep{jorion2000ltcm,bouveret2022}.
 
 Following the holdings-based approach of \citet{agarwal2017}, we reconstruct
-the fund's US equity book from its Form~13F-HR \citep{salp13f2026q2}. Using
-only data up to 30~June 2026, we estimate historical simulation (HS), GARCH and
-GJR-GARCH models and the CAViaR model of \citet{engle2004caviar}, forecast
-daily volatility and Value-at-Risk (VaR) from July to December 2026, backtest
-them \citep{kupiec1995,christoffersen1998}, and simulate a VaR limit and
+the fund's US equity book from its Form~13F-HR \citep{salp13f2026q2}. On daily
+returns from April 2025 to June 2026, we estimate econometric models, namely
+\ac{HS}, \ac{GARCH} and \ac{GJR-GARCH} models and the \ac{CAViaR} model of
+\citet{engle2004caviar}, as well as machine-learning models. We then forecast
+daily volatility and \ac{VaR} from July to September 2026, backtest
+the forecasts \citep{kupiec1995,christoffersen1998}, and simulate a \ac{VaR} limit and
 volatility targeting \citep{moreira2017} under an assumed leverage of 1.6,
-which \cref{sec:data} motivates.
+which \cref{sec:data} motivates. Because such rules do not always pay off in
+real time \citep{cederburg2020}, we also report the returns they give up. We
+test the following hypotheses:
 
-We find that the risk was visible on the eve of the crash. On 30~June, the
-GARCH-type models forecast a one-day \SI{5}{\percent} VaR of about
-\SI{-15}{\percent} at this leverage, while HS reported only \SI{-9}{\percent},
-because its window was dominated by the calm rally of early 2026
-\citep{pritsker2006}. The GJR-GARCH model forecasts volatility best, and
-machine-learning models do not improve on it, in line with
-\citet{branco2024}. A VaR limit based on GARCH forecasts would have cut the
-July loss from about \SI{-50}{\percent} to \SI{-29}{\percent}, mainly by
-reducing exposure already on 1~July, and it avoids 40 to \SI{43}{\percent} of
-the loss for any leverage between 1 and 2. Because such rules do not always pay
-off in real time \citep{cederburg2020}, we also report the returns they
-give up.
+\hyp{H1a (Adaptation)}{Conditional risk models (\ac{GARCH}-type, \ac{CAViaR}) adapt
+faster to the July regime than historical simulation.}
+\hyp{H1b (Machine learning)}{Machine-learning models forecast volatility more
+accurately than \ac{GARCH}-type models.}
+\hyp{H2 (Protection)}{Exposure rules reduce the July loss and the maximum
+drawdown compared with constant leverage.}
+\hyp{H3 (Cost)}{This protection has a price: the rules forgo part of the
+recovery in August and September.}
 
 To our knowledge, this is the first out-of-sample backtest of standard risk
-models on SALP's disclosed portfolio; earlier work models the collapse
+models on \ac{SALP}'s disclosed portfolio; earlier work models the collapse
 structurally \citep{xu2026}. Because it needs only a 13F filing and daily
 prices, the framework applies to any concentrated equity portfolio. Its main
 limit is that 13F data omit shorts, derivatives and trading within the quarter,

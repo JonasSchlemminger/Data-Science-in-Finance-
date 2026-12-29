@@ -19,6 +19,7 @@ Seminar project *Data Science in Finance* (TUM, WS 2026/27): risk models for the
 - Locally, the Overleaf repo is used with `git overleaf <command>` from the repo root (its git data is in `.git/overleaf-paper`). Plain `git` is GitHub.
 - Always **pull both** before a change and **push both** after it: `git overleaf pull` + `git pull`, then commit and push in each.
 - Layout: `main.tex` loads `preamble.tex` and `sections/` (`00_titlepage`, `00_abstract`, `01_introduction` to `07_conclusion`, `99_appendix`); sources go in `references.bib`, cited with natbib (`\citet{key}`, `\citep{key}`, style `plainnat`; not biblatex), figures in `figures/`.
+- Abbreviations: acronym package. Define them in `sections/00_lists.tex` with `\acro{VaR}{Value-at-Risk}` and write `\ac{VaR}` in the text (`\acp` plural, `\acs` in headings and captions); never type "Value-at-Risk (VaR)" by hand.
 - Use the helpers from `preamble.tex`: `\todo{...}` for open points, `\hyp{H1}{...}` for hypotheses, `\figplaceholder{...}` until a figure exists; cross-reference with `\cref`.
 
 ## Style guide for figures

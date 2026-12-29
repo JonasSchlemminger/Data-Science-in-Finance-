@@ -60,6 +60,11 @@
 % natbib with BibTeX: cite with \citet{key} (Author (Year)) or \citep{key} ((Author, Year))
 \usepackage[round, authoryear]{natbib}
 
+% --- Abbreviations ---------------------------------------------------
+% Write \ac{VaR} in the text: the first use prints "Value-at-Risk (VaR)", later uses "VaR".
+% Define every abbreviation in sections/00_lists.tex. In headings and captions use \acs{...}.
+\usepackage[printonlyused]{acronym}
+
 % --- Links and cross references (load last) --------------------------
 \usepackage[colorlinks, allcolors=tumsecblue]{hyperref}
 \hypersetup{pdftitle={\reporttitle}}

@@ -19,18 +19,25 @@
 \listoftables
 \clearpage
 
-% Abbreviations are typed by hand: add a line for every new one, keep A-Z
+% List of Abbreviations (acronym package, see preamble.tex)
+%   - define each abbreviation once here with \acro{SHORT}{long form}, keep A-Z
+%   - write the long form as it should read mid-sentence (lower case unless a name)
+%   - in the text: \ac{SHORT}; plural \acp{SHORT}; headings and captions: \acs{SHORT}
+%   - only abbreviations used somewhere in the text appear in the list (printonlyused)
 \addsec{List of Abbreviations}
-\begin{tabular}{@{}ll@{}}
-CAViaR & Conditional Autoregressive Value at Risk \\
-ES     & Expected Shortfall \\
-GARCH  & Generalised Autoregressive Conditional Heteroskedasticity \\
-GJR    & Glosten-Jagannathan-Runkle \\
-HAR    & Heterogeneous Autoregressive \\
-HS     & Historical Simulation \\
-SALP   & Situational Awareness LP \\
-VaR    & Value-at-Risk \\
-\end{tabular}
+\begin{acronym}[GJR-GARCH\qquad]
+  \acro{AI}{artificial intelligence}
+  \acro{CAViaR}{conditional autoregressive value at risk}
+  \acro{ES}{expected shortfall}
+  \acro{GARCH}{generalised autoregressive conditional heteroskedasticity}
+  \acro{GJR-GARCH}{Glosten-Jagannathan-Runkle GARCH}
+  \acro{HAR}{heterogeneous autoregressive}
+  \acro{HS}{historical simulation}
+  \acro{ML}{machine learning}
+  \acro{QLIKE}{quasi-likelihood loss}
+  \acro{SALP}{Situational Awareness LP}
+  \acro{VaR}{Value-at-Risk}
+\end{acronym}
 
 \listoftoc[List of Appendices]{loa}
 \clearpage
