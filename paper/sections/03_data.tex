@@ -2,39 +2,187 @@
 \section{Data}
 \label{sec:data}
 
+Our analysis rests on two public sources: SALP's Form~13F filing, which gives the
+holdings on 30~June 2026, and Yahoo Finance, which gives daily stock prices.
+
 \subsection{Holdings from the 13F Filing}
 \label{sec:data-holdings}
-\todo{23 equity positions, options excluded, weights, what the 13F does not show.}
+
+Once per quarter, large institutional investors in the US must report their long
+positions in US-listed securities on Form~13F. We use SALP's filing for 30~June 2026
+\citep{salp13f2026q2}, the last snapshot before the July loss. It totals
+USD~20.24~billion and contains 23~share positions, which account for
+\SI{99.6}{\percent} of this value, and three small option positions
+(\cref{tab:positions}). We keep the share positions and weight each stock by its
+reported value.
+
+The filing shows only part of the fund. It omits short positions, leverage, non-US
+listings, private stakes and all trades within the quarter. SALP reportedly managed
+USD~45~billion at the start of July \citep{tolomia2026}, more than twice the value of
+the filing. We therefore do not claim to rebuild the fund but study the risk of its
+disclosed long book, under the assumptions in \cref{tab:assumptions}.
 
 \begin{table}[htbp]
   \centering
-  \caption{Assumptions about the portfolio that the 13F filing does not reveal.}
+  \small
+  \caption{Assumptions behind the reconstructed portfolio}
   \label{tab:assumptions}
-  \begin{tabularx}{\linewidth}{@{}lX@{}}
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
     \toprule
-    ID & Assumption \\
+    ID & Assumption & Reason \\
     \midrule
-    A1 & \todo{...} \\
-    A2 & \todo{...} \\
-    A3 & \todo{...} \\
-    A4 & \todo{...} \\
-    A5 & \todo{...} \\
-    A6 & \todo{...} \\
-    A7 & \todo{...} \\
+    A1 & The fund held exactly the 13F positions
+       & The 13F is the only public list of its holdings \\
+    A2 & Only stocks in the filing are used
+       & The object of study is this portfolio \\
+    A3 & The three option positions are left out
+       & They make up less than \SI{1}{\percent} of the value \\
+    A4 & Portfolio weights stay fixed at their 30~June values
+       & A risk department evaluates the current portfolio on past returns \\
+    A5 & Stocks with a very short price history are dropped
+       & They make up only \SI{2.6}{\percent} of the share value \\
+    A6 & Returns are based on adjusted closing prices
+       & Stock splits do not distort returns \\
+    A7 & Positions missing from the 13F are not modelled
+       & They are not observable \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
+Assumption~A4 matters most for interpretation. We apply the weights of 30~June 2026 to
+the entire price history, because the question is how risky the portfolio of that day
+was. The resulting return series is thus hypothetical and not the fund's track record.
+
 \subsection{Price Data and Sample Construction}
 \label{sec:data-prices}
-\todo{Yahoo prices, checks of splits and prices (SNDK, APLD), exclusion of the three most
-recent listings (\SI{2.6}{\percent}), training and test period.}
+
+We use daily adjusted closing prices for all 23~stocks from 2~January 2024 onwards,
+retrieved on 13~December 2026. To validate them, we compare each price on 30~June 2026 with the
+price implied by the filing, that is, reported value divided by number of shares. For
+21~stocks the two agree to within \SI{1}{\percent}. The adjusted price of Sandisk (SNDK)
+is one eighth of the implied price, which is consistent with an eight-for-one split
+after the reporting date. Returns are unaffected, because the adjustment rescales the
+whole price history by a constant. Applied Digital (APLD), \SI{2.3}{\percent} of the
+share value, is quoted \SI{22}{\percent} above its implied price.
+\todo{APLD: explain the deviation or state that it remains unexplained.}
+
+A portfolio return exists only on days on which all stocks have a price, so the most
+recent listing determines the length of the sample. With all 23~stocks, only 31~daily
+returns would be available up to 30~June 2026. We require at least 250, about one
+trading year, and therefore drop the three most recent listings: Cerebras (CBRS),
+SharonAI (SHAZ) and WhiteFiber (WYFI). Together they account for \SI{2.6}{\percent} of
+the share value. Dropping CoreWeave (CRWV) as well would cost another
+\SI{3.7}{\percent} and add only 30~returns. The weights of the remaining 20~stocks are
+rescaled to sum to one.
+
+From the adjusted prices $P_{i,t}$ we compute simple daily returns and aggregate them
+with the fixed weights $w_i$ to the portfolio return
+\begin{equation}
+  r_t = \sum_{i=1}^{20} w_i \, r_{i,t},
+  \qquad
+  r_{i,t} = \frac{P_{i,t}}{P_{i,t-1}} - 1 .
+  \label{eq:portfolio-return}
+\end{equation}
+The common sample has no missing prices and yields 378~daily returns from 31~March 2025
+to 30~September 2026. The 314~returns up to 30~June 2026 form the training sample, on
+which all models are estimated. The remaining 64~returns, from 1~July 2026, form the test
+period.
 
 \subsection{Descriptive Statistics}
 \label{sec:data-descriptives}
-\todo{Concentration, volatility, fat tails, correlation and diversification ratio.}
+
+\paragraph{Concentration.} The book holds 20~stocks but is far from diversified. Sandisk
+(\SI{28.9}{\percent}) and Micron (\SI{28.4}{\percent}) make up \SI{57.3}{\percent} of the
+portfolio and \SI{67.1}{\percent} of its variance in the training sample. The effective
+number of stocks, $1/\sum_i w_i^2$, is only 5.4. The stocks also move together, and more
+so when it matters (\cref{tab:descriptives}): from the training to the test period, the
+average pairwise correlation rises from 0.39 to 0.64. The diversification ratio, the
+weighted average of the individual volatilities divided by the portfolio volatility, falls
+from 1.33 to 1.14, where 1 means no diversification benefit.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Descriptive statistics of daily returns in the training and test period}
+  \label{tab:descriptives}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+     & Training sample & Test period \\
+     & (to 30 June 2026) & (July--Sept 2026) \\
+    \midrule
+    Observations                      & 314      & 64 \\
+    Mean (\%)                         & 0.99     & $-0.09$ \\
+    Annualised volatility (\%)        & 66.3     & 84.9 \\
+    Minimum (\%)                      & $-14.55$ & $-9.68$ \\
+    5\% quantile (\%)                 & $-5.38$  & $-9.02$ \\
+    Maximum (\%)                      & 14.37    & 21.61 \\
+    Skewness                          & $-0.33$  & 0.88 \\
+    Excess kurtosis                   & 1.49     & 3.34 \\
+    \midrule
+    Average pairwise stock correlation & 0.39     & 0.64 \\
+    Correlation of Sandisk and Micron & 0.74     & 0.89 \\
+    Diversification ratio             & 1.33     & 1.14 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5ex}
+  \footnotesize
+  Volatility is annualised with 252 trading days. The Jarque-Bera statistics are 33.1 and 31.6 (both $p<0.001$).
+\end{table}
+
+\paragraph{Fat tails.} Jarque-Bera tests reject normality in both periods, but the test
+period is riskier: the \SI{5}{\percent} quantile drops from \SI{-5.4}{\percent} to
+\SI{-9.0}{\percent}, although 64~observations make this estimate imprecise. Models
+estimated on data up to 30~June 2026 thus have to forecast a riskier regime than the one
+they have seen. Yet no single day explains the July loss: the worst day of the test period
+(\SI{-9.7}{\percent}) is milder than that of the training sample (\SI{-14.6}{\percent}),
+but on 8 of 22~trading days in July the portfolio lost over \SI{5}{\percent}.
+
+\paragraph{Volatility clustering.} Risk also varies over time (\cref{fig:volatility}).
+The rolling 21-day volatility had already climbed to around \SI{95}{\percent} per year
+by the end of June 2026, before the losses began. In the training sample, a Ljung-Box test
+with 10~lags finds no autocorrelation in returns ($p=0.55$) but clear autocorrelation in
+absolute returns ($p=0.001$). Large moves thus tend to follow large moves, which motivates
+the conditional models in \cref{sec:method-models}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{salp_nb00_volatility_clustering}
+  \caption{Rolling 21-day volatility (top) and training-sample autocorrelations with
+  \SI{95}{\percent} bands (bottom).}
+  \label{fig:volatility}
+\end{figure}
+
 
 \subsection{Plausibility Check against the Reported Loss}
 \label{sec:data-plausibility}
-\todo{\SI{-32.5}{\percent} and \SI{-49.7}{\percent} compared with the reported
-\SI{-67}{\percent}. The gap shows what the 13F does not capture.}
+
+Before we test risk rules on the reconstructed book, we check whether it reproduces the
+event. In July 2026 it loses \SI{32.5}{\percent}, with a maximum drawdown of
+\SI{42.2}{\percent} within the month (\cref{fig:drawdown}). Sandisk, the largest
+position, falls by \SI{46.6}{\percent}.
+According to its investor letter, the fund
+entered July about 1.6~times long and 1.0~times short
+\citep[p.~123]{aschenbrenner2026letter}. We therefore use 1.6 as our leverage scenario. We therefore use 1.6 as our leverage scenario.
+Scaling daily returns by this factor, without financing costs, deepens the July loss to
+\SI{49.7}{\percent} and the drawdown to \SI{60.2}{\percent}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{salp_nb00_value_drawdown}
+  \caption{Value of the unlevered long book with fixed weights (28~March 2025 = 100, top) and
+  its drawdown from the previous peak (bottom).}
+  \label{fig:drawdown}
+\end{figure}
+
+The fund itself reported a loss of \SI{67}{\percent} \citep{sen2026july}. The disclosed
+long book thus reproduces the order of magnitude, but not the full loss. The remaining
+gap of about 17~percentage points is consistent with what our reconstruction omits, such as
+short positions, non-US stocks, financing costs and fees. The fixed weights (A4) hardly
+affect this result: with constant share counts instead, the book loses
+\SI{32.8}{\percent} in July with an almost identical drawdown (\SI{42.1}{\percent}).
+
+The reconstructed book is therefore a suitable test bed for risk rules. The fund, however,
+sold about half of its public long positions in a block trade at the end of July
+\citep[p.~125]{aschenbrenner2026letter}, so our results for August and September describe
+the portfolio as if it had been held, not the fund itself.
