@@ -1,0 +1,13 @@
+,Model name,MCS p-value,in MCS
+check loss 5%,CAViaR-AS,0.27,True
+check loss 5%,Q-L-ARCH(1),0.27,True
+check loss 5%,GARCH-t,0.4808,True
+check loss 5%,GARCH-N,0.4808,True
+check loss 5%,CAViaR-SAV,0.518,True
+check loss 5%,HS250,0.518,True
+check loss 5%,GJR-GARCH-t,0.8606,True
+check loss 5%,CAViaR-IG,1.0,True
+QLIKE,GARCH-t,0.077,False
+QLIKE,HS250,0.0806,False
+QLIKE,GARCH-N,0.0806,False
+QLIKE,GJR-GARCH-t,1.0,True
