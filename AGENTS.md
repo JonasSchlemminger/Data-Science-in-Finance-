@@ -18,7 +18,7 @@ Seminar project *Data Science in Finance* (TUM, WS 2026/27): risk models for the
 - `paper/` is tracked by **two** git repos: this GitHub repo (`main`) and the TUM Overleaf project (`main`, https://sharelatex.tum.de/git/6b27c5704f2c12a994413787). The team edits the paper in Overleaf.
 - Locally, the Overleaf repo is used with `git overleaf <command>` from the repo root (its git data is in `.git/overleaf-paper`). Plain `git` is GitHub.
 - Always **pull both** before a change and **push both** after it: `git overleaf pull` + `git pull`, then commit and push in each.
-- Layout: `main.tex` loads `preamble.tex` and `sections/` (`00_titlepage`, `00_abstract`, `01_introduction` to `07_conclusion`, `99_appendix`); sources go in `references.bib` (biblatex), figures in `figures/`.
+- Layout: `main.tex` loads `preamble.tex` and `sections/` (`00_titlepage`, `00_abstract`, `01_introduction` to `07_conclusion`, `99_appendix`); sources go in `references.bib`, cited with natbib (`\citet{key}`, `\citep{key}`, style `plainnat`; not biblatex), figures in `figures/`.
 - Use the helpers from `preamble.tex`: `\todo{...}` for open points, `\hyp{H1}{...}` for hypotheses, `\figplaceholder{...}` until a figure exists; cross-reference with `\cref`.
 
 ## Style guide for figures
