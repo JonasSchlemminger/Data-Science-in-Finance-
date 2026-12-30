@@ -20,7 +20,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from salp_risk import PROCESSED, ROOT
+from salp_risk import PROCESSED, ROOT, TEST_END
 
 LGB_VAR_PARAMS = dict(objective="l2", learning_rate=0.03, num_leaves=7, max_depth=3,
                       min_child_samples=100, subsample=0.8, subsample_freq=1,
@@ -33,7 +33,7 @@ SCALE = 1e4          # variances in (percent)^2 inside the models, for numerical
 
 # ----------------------------------------------------------------------------- data
 def load_stock_returns() -> tuple[pd.DataFrame, pd.Series]:
-    R = pd.read_csv(PROCESSED / "salp_long_book_returns.csv", index_col=0, parse_dates=True).sort_index()
+    R = pd.read_csv(PROCESSED / "salp_long_book_returns.csv", index_col=0, parse_dates=True).sort_index().loc[:TEST_END]
     w = pd.read_csv(PROCESSED / "salp_long_book_weights.csv", index_col=0)["weight"]
     return R[w.index], w
 

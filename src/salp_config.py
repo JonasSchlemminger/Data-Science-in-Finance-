@@ -11,6 +11,10 @@ RAW = ROOT / "data" / "raw"
 HOLDINGS_FILE = RAW / "salp_13f_2026q2_holdings.csv"   # cleaned: value in USD, weights
 REPORT_DATE = "2026-06-30"
 
+# Test / simulation period: Q3 2026. Prices after TEST_END are not used anywhere.
+TEST_START = "2026-07-01"
+TEST_END = "2026-09-30"
+
 # Price download (prices are not committed; recreate with `python src/salp_prices.py`)
 PRICES_FILE = RAW / "salp_prices.csv"
 PRICE_START = "2024-01-01"   # history before REPORT_DATE is needed to estimate the risk models

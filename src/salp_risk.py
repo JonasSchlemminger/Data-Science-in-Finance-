@@ -40,17 +40,19 @@ from scipy.special import xlogy
 from scipy.stats import chi2, norm, t as student_t
 
 from config import ROOT
+from salp_config import TEST_END, TEST_START
 
 PROCESSED = ROOT / "data" / "processed"
 SPLIT_DATE = "2026-06-30"        # last training day (13F report date)
+# TEST_START, TEST_END (Q3 2026) come from salp_config: test and simulation period
 HS_WINDOW = 250
 
 
 # ----------------------------------------------------------------------------- data
 def load_portfolio_returns() -> pd.Series:
-    """Daily simple return of the fixed-weight long book (decimal, not %)."""
+    """Daily simple return of the fixed-weight long book (decimal, not %), up to TEST_END."""
     r = pd.read_csv(PROCESSED / "salp_portfolio_returns.csv", index_col=0, parse_dates=True)["portfolio"]
-    return r.sort_index().rename("r")
+    return r.sort_index().loc[:TEST_END].rename("r")
 
 
 # ----------------------------------------------------------------------------- distributions

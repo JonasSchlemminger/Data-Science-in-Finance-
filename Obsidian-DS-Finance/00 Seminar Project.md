@@ -20,7 +20,7 @@ We do **not** explain why the loss happened and do not judge the fund. We ask wh
 
 ## Data
 - **Holdings**: SEC Form 13F-HR for 30 Jun 2026 (CIK 0002045724, USD 20.24 bn; SNDK + MU ≈ 56%). Long book of 20 stocks; CBRS, WYFI, SHAZ dropped (too short a history), weights rescaled and fixed at 30 Jun.
-- **Prices**: daily adjusted closes from Yahoo Finance, common sample 31 Mar 2025 – 11 Dec 2026, 314 training days up to 30 Jun 2026.
+- **Prices**: daily adjusted closes from Yahoo Finance, common sample 31 Mar 2025 – 30 Sep 2026 (cut at the end of the test period, Q3 2026), 314 training days up to 30 Jun 2026 and 64 test days.
 - **Not in the 13F**: shorts (proxied by IGV), leverage (scenario 1.6x long / 1.0x short), non-US stocks, private stakes.
 
 ## Design
