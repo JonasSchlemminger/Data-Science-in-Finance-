@@ -84,6 +84,9 @@ with the fixed weights $w_i$ to the portfolio return
   r_{i,t} = \frac{P_{i,t}}{P_{i,t-1}} - 1 .
   \label{eq:portfolio-return}
 \end{equation}
+This is the return of the unlevered book, on which all risk models are estimated. We add
+leverage in \cref{sec:data-plausibility}.
+
 The common sample has no missing prices and yields 378~daily returns from 31~March 2025
 to 30~September 2026. The 314~returns up to 30~June 2026 form the training sample, on
 which all models are estimated. The remaining 64~returns, from 1~July 2026, form the test
@@ -159,14 +162,22 @@ the conditional models in \cref{sec:method-models}.
 \label{sec:data-plausibility}
 
 Before we test risk rules on the reconstructed book, we check whether it reproduces the
-event. In July 2026 it loses \SI{32.5}{\percent}, with a maximum drawdown of
+event. In July 2026 the unlevered book loses \SI{32.5}{\percent}, with a maximum drawdown of
 \SI{42.2}{\percent} within the month (\cref{fig:drawdown}). Sandisk, the largest
 position, falls by \SI{46.6}{\percent}.
 According to its investor letter, the fund
 entered July about 1.6~times long and 1.0~times short
-\citep[p.~123]{aschenbrenner2026letter}. We therefore use 1.6 as our leverage scenario.
-Scaling daily returns by this factor, without financing costs, deepens the July loss to
-\SI{49.7}{\percent} and the drawdown to \SI{60.2}{\percent}.
+\citep[p.~123]{aschenbrenner2026letter}. We therefore use $L_0 = 1.6$ as our leverage scenario. The daily return of the levered
+book is
+\begin{equation}
+  r^{L}_t = L_0\, r_t - (L_0 - 1)\, r_f ,
+  \label{eq:levered-return}
+\end{equation}
+where the second term is the interest on the borrowed \SI{60}{\percent}. The formula implies
+that leverage is reset to 1.6 every day. We set the risk-free rate $r_f$ to
+\SI{4}{\percent} per year, close to the average three-month Treasury bill rate of
+\SI{3.8}{\percent} from July to September 2026 \citep{fred2026tb3ms}. With leverage, the
+July loss deepens to \SI{49.8}{\percent} and the drawdown to \SI{60.2}{\percent}.
 
 \begin{figure}[htbp]
   \centering
@@ -179,7 +190,7 @@ Scaling daily returns by this factor, without financing costs, deepens the July 
 The fund itself reported a loss of \SI{67}{\percent} \citep{sen2026july}. The disclosed
 long book thus reproduces the order of magnitude, but not the full loss. The remaining
 gap of about 17~percentage points is consistent with what our reconstruction omits, such as
-short positions, non-US stocks, financing costs and fees. The fixed weights (A4) hardly
+short positions, non-US stocks and fees. The fixed weights (A4) hardly
 affect this result: with constant share counts instead, the book loses
 \SI{32.8}{\percent} in July with an almost identical drawdown (\SI{42.1}{\percent}).
 

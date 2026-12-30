@@ -4,21 +4,98 @@
 
 \subsection{Forecasting Design}
 \label{sec:method-design}
-\todo{One-day VaR at \SI{5}{\percent}, estimation on training data only, daily update.}
+
+For each day~$t$ of the test period we forecast the \SI{5}{\percent} \ac{VaR} of the
+unlevered portfolio return, $\widehat{\mathrm{VaR}}_t$. This is the threshold that $r_t$
+falls below with a probability of \SI{5}{\percent}, given the returns up to the close of
+day~$t-1$. \ac{VaR} is stated as a return and is therefore negative. We focus on the
+\SI{5}{\percent} level because the 64~test days imply 3.2~expected violations. At
+\SI{1}{\percent} the number would be below one, too few for a meaningful backtest.
+
+We distinguish between parameters and forecasts. In the main design, all parameters are
+estimated once on the 314~returns up to 30~June 2026 and then kept fixed, as if a risk
+department had set up its models on the reporting date. The forecasts are updated every
+day with the latest return. No forecast uses information from the day it refers to or
+from later days. As a robustness check, we re-estimate the parameters every 21~trading
+days, on an expanding window and on a rolling window of 250~days.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{forecast_design}
+  \caption{Forecasting design: training sample from 31~March 2025, test period from 1~July to
+  30~September 2026.}
+  \label{fig:design}
+\end{figure}
 
 \subsection{Risk Models}
 \label{sec:method-models}
-\todo{HS250, GARCH-t, GJR-GARCH-t, CAViaR-SAV: specification only.}
-% Example equation:
+
+There are three routes to a \ac{VaR} forecast: from past returns directly, from a
+volatility forecast and a distribution, or from a model of the quantile itself. We cover
+each route, so that differences in performance can be traced back to the approach.
+
+\paragraph{Historical simulation.} HS250 uses the empirical \SI{5}{\percent} quantile of
+the previous 250~returns. It needs no distributional assumption and serves as our
+benchmark. Because all 250~days receive the same weight, it adapts slowly when risk
+changes.
+
+\paragraph{GARCH-\textit{t}.} The \ac{GARCH}(1,1) model lets volatility respond to the
+latest return and then fade gradually:
 \begin{equation}
-  \sigma_t^2 = \omega + \alpha\,\varepsilon_{t-1}^2 + \beta\,\sigma_{t-1}^2
+  r_t = \sigma_t z_t, \qquad
+  \sigma_t^2 = \omega + \alpha\, r_{t-1}^2 + \beta\, \sigma_{t-1}^2, \qquad
+  \widehat{\mathrm{VaR}}_t = q_{0.05}(\hat\nu)\, \hat\sigma_t ,
   \label{eq:garch}
 \end{equation}
+where $q_{0.05}(\hat\nu)$ is the \SI{5}{\percent} quantile of a Student-$t$ distribution
+with $\hat\nu$~degrees of freedom, scaled to unit variance. We use this distribution for
+$z_t$ because normality is rejected in the training sample (\cref{tab:descriptives});
+\cref{app:models} reports the results for normal innovations. The mean is set to zero, so
+that the forecast does not extrapolate the average gain of \SI{0.99}{\percent} per day in
+the training sample. As a variant, \ac{GJR-GARCH}-$t$ adds the term
+$\gamma\, r_{t-1}^2\, \mathbf{1}(r_{t-1}<0)$, which allows losses to raise volatility more
+than gains of the same size.
+
+\paragraph{Q-L-ARCH.} The third route models the quantile directly and needs no
+distribution for the returns. Q-L-ARCH(1) is a quantile regression on the size of
+yesterday's move:
+\begin{equation}
+  \widehat{\mathrm{VaR}}_t = \theta_0 + \theta_1\, |r_{t-1}| .
+  \label{eq:qlarch}
+\end{equation}
+The parameters minimise the average quantile loss
+\begin{equation}
+  \rho_\tau(u_t) = u_t \left(\tau - \mathbf{1}(u_t < 0)\right), \qquad
+  u_t = r_t - \widehat{\mathrm{VaR}}_t, \qquad \tau = 0.05 ,
+  \label{eq:quantile-loss}
+\end{equation}
+which penalises returns below the \ac{VaR} 19~times as heavily as returns the same
+distance above it. The model reacts immediately but has no memory beyond one day.
+
+\paragraph{CAViaR.} The \ac{CAViaR} model of \citet{engle2004caviar} adds this memory. In
+its symmetric absolute value (SAV) form, today's quantile also depends on yesterday's:
+\begin{equation}
+  \widehat{\mathrm{VaR}}_t = \phi_0 + \phi_1\, \widehat{\mathrm{VaR}}_{t-1}
+  + \phi_2\, |r_{t-1}| .
+  \label{eq:caviar}
+\end{equation}
+It relates to Q-L-ARCH as \ac{GARCH} relates to ARCH. The parameters again minimise
+\cref{eq:quantile-loss}, with $\phi_1$ restricted to at most 0.999. In our training sample
+the estimate reaches this bound and $\hat\phi_2$ is only $-0.008$, so the forecast reacts
+weakly to single returns. We take this into account when interpreting the results.
 
 \input{sections/04_methodology_ml}
 
 \subsection{Risk Management Rules}
 \label{sec:method-rules}
+
+All strategies are evaluated with the return in \cref{eq:levered-return}, extended to a
+daily exposure $L_t$ and a cost of $c = 10$~basis points for every change in exposure:
+\begin{equation}
+  r^{s}_t = L_t\, r_t - (L_t - 1)\, r_f - c\, |L_t - L_{t-1}| .
+  \label{eq:strategy-return}
+\end{equation}
+Below an exposure of one, the remainder is held in cash and earns $r_f$.
 
 We test three rules that react to different information: a forecast, realised
 losses, and the holdings. The first two set the exposure $L_t$ for day $t$ with
@@ -52,9 +129,6 @@ $D$ is the largest drawdown of the levered book in the training sample
 the excess is spread pro rata over the other stocks. The value is the upper
 single-issuer limit for UCITS funds \citep{ucits2009}. Leverage stays at
 1.6, so the rule isolates the effect of diversification.
-
-Cash earns and leverage pays \SI{4}{\percent} per year, and changes in exposure
-cost 10 basis points.
 
 \subsection{Comparison Strategies}
 \label{sec:method-benchmarks}
