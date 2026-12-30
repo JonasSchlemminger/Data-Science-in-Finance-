@@ -4,3 +4,4 @@ yfinance>=0.2.40
 arch>=6.2
 statsmodels>=0.14
 matplotlib>=3.7
+lightgbm>=4.0       # Notebook 03; on macOS it needs OpenMP: brew install libomp
