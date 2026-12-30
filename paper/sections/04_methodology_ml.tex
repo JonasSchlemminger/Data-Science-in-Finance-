@@ -1,0 +1,123 @@
+% Machine learning part of the methodology, draft v5 (H1b, Christensen et al.), 29 Dec 2026, matched to 03_data.tex.
+% In sections/04_methodology.tex, directly before \subsection{Risk Management Rules}:
+%   \input{sections/04_methodology_ml}
+% natbib + cleveref + acronym.
+
+\subsection{Machine Learning Volatility Models}
+\label{sec:method-ml}
+
+The \ac{GARCH} models see only the past returns of the portfolio. We ask whether
+a more flexible model that also uses the returns of the individual stocks
+forecasts risk better, as hypothesis H1b states. The evidence is mixed.
+\citet{christensen2023} forecast the realised variance of the stocks in the Dow
+Jones index and find that machine learning beats \ac{HAR} models, even with little
+tuning. \citet{branco2024} study ten stock market indices with more than twenty
+years of data and find no evidence that nonlinear machine learning outperforms
+linear models in general. Our setting is
+harder in one respect, because the training sample has only 314~returns, and
+more favourable in another, because the portfolio consists of 20~stocks whose
+histories can be pooled. We limit the comparison to one linear
+benchmark and one nonlinear model.
+
+\paragraph{Target.} The models forecast the variance of the portfolio return~$r_t$
+from \cref{eq:portfolio-return}. With daily closing prices only, realised
+variance is not available, so we use squared daily returns as the target. They are a
+noisy but, for a conditional mean of zero, unbiased proxy of the conditional
+variance.
+
+\paragraph{Linear benchmark.} The \ac{HAR} model of \citet{corsi2009har}
+explains the next day's variance by averages of past variance over one day, one week
+and one month. With squared returns in place of realised variance, the
+regression is
+\begin{equation}
+  r_t^2 = \beta_0 + \beta_d\, r_{t-1}^2
+        + \beta_w\, \frac{1}{5}\sum_{j=1}^{5} r_{t-j}^2
+        + \beta_m\, \frac{1}{22}\sum_{j=1}^{22} r_{t-j}^2 + u_t ,
+  \label{eq:har}
+\end{equation}
+estimated by ordinary least squares on the portfolio return.
+
+\paragraph{Gradient boosting on the stock panel.} As the nonlinear model we use
+gradient-boosted regression trees in the LightGBM implementation of
+\citet{ke2017lightgbm}. The model adds many small trees, each fitted to the
+errors of the previous ones, and can capture thresholds and interactions that a
+linear regression misses.
+
+We choose boosted trees over the main alternatives for three reasons. Penalised
+linear models such as the lasso cannot detect nonlinear effects unless these are
+specified in advance, and the \ac{HAR} model already covers the linear case.
+Random forests are also nonlinear, but they rest on the same tree structure, so a
+second tree model would add little to the comparison. Boosting also lets us limit
+complexity directly through small trees, a low learning rate and early stopping,
+which matters in a short sample. We use LightGBM because it is an efficient and
+widely used implementation. We did not test other machine-learning models, so our
+results on H1b refer to LightGBM and not to machine learning in general.
+
+About 250 usable days of a single return series are
+too few for boosted trees. We therefore train one model on all 20~stocks
+together, which gives \num{4960} stock-day observations. Pooling is supported by
+\citet{bollerslev2018}, who find that volatility models with common parameters
+across assets generally forecast better out of sample. The pooled observations
+are not independent, however, because the stocks move together, so the
+effective gain in information is smaller than the number suggests.
+
+The 15~predictors fall into three groups. The first contains the three
+\ac{HAR} terms of the stock. The second describes its recent path: the last
+return and its absolute value, the returns over 5 and 22~days, the 22-day
+downside variance, the 66-day variance and the largest absolute return of the
+last 22~days. The third is common to all stocks: the last equally weighted
+return of the 20~stocks, its absolute value, its 22-day variance and the
+cross-sectional dispersion of returns. A stock identifier completes the set.
+Every predictor for day~$t$ uses returns up to day~$t-1$ only.
+
+\paragraph{From stocks to the portfolio.} The panel model forecasts a variance
+$\hat h_{i,t}$ for each stock. The portfolio variance also depends on how the
+stocks move together. With the fixed weights~$w_i$ of the reconstructed book it is
+\begin{equation}
+  \hat h_{p,t} = \sum_{i=1}^{20}\sum_{j=1}^{20} w_i w_j
+  \sqrt{\hat h_{i,t}\,\hat h_{j,t}}\;\hat\rho_{ij,t} ,
+  \label{eq:aggregation}
+\end{equation}
+where $\hat\rho_{ij,t}$ is the sample correlation over the 250~days before~$t$.
+Machine learning thus enters through the individual variances, while the
+correlations remain a slow-moving historical estimate. This separation matters
+for the interpretation in \cref{sec:res-ml}.
+
+\paragraph{Protection against overfitting.} We fix all settings in advance and
+do not tune them: trees of depth three with at most seven leaves, at least 100
+observations per leaf, a learning rate of 0.03, random subsampling of rows and
+columns and an $L_2$ penalty. The number of trees is chosen by early stopping on
+the last \SI{20}{\percent} of the training sample. The test period is used neither for
+estimation nor for any of these choices. We do not consider neural networks,
+because the sample is too short to train them credibly.
+
+\paragraph{From variance to VaR.} Both models forecast a variance, not a
+quantile. We convert it with the quantile $q_\tau(\hat\nu)$ of a Student-$t$
+distribution scaled to unit variance,
+\begin{equation}
+  \widehat{\mathrm{VaR}}_{t}(\tau) = q_\tau(\hat\nu)\,\sqrt{\hat h_{p,t}} ,
+  \label{eq:ml-var}
+\end{equation}
+where $\hat\nu = 7.1$ is the estimate of the \ac{GARCH}-$t$ model on the
+training sample. \ac{VaR} is stated as a return, so it is negative. Because the
+tail assumption is the same as for \ac{GARCH}-$t$, differences between these
+\ac{VaR} forecasts come only from the variance forecasts.
+
+\paragraph{Two control variants.} Two further LightGBM models show which part of
+the design matters. The first is trained on the portfolio return alone and
+isolates the value of the panel. The second, also trained on the portfolio
+alone, skips the variance and estimates the \SI{5}{\percent} quantile directly by
+minimising the quantile loss.
+
+\paragraph{Estimation and comparison.} The estimation scheme is the same as for
+the other models. In the main design all parameters are estimated once on the
+training sample, and only the predictors are updated daily over the 64~days of
+the test period. As a robustness
+check we re-estimate every 21~trading days on an expanding window. We rank
+variance forecasts by the \ac{QLIKE} and mean squared error, both of which are robust to
+noise in the variance proxy \citep{patton2011}. We test differences in loss with
+the test of \citet{diebold1995} in the small-sample version of
+\citet{harvey1997}, and with the model confidence set of \citet{hansen2011mcs}
+at the \SI{10}{\percent} level. H1b is supported only if LightGBM has a
+significantly lower loss than the \ac{GARCH} models. \ac{HAR} serves as the linear
+benchmark.

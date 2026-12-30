@@ -8,21 +8,61 @@
 
 \subsection{Risk Models}
 \label{sec:method-models}
-\todo{HS250, GARCH-t, CAViaR-SAV: specification only.}
+\todo{HS250, GARCH-t, GJR-GARCH-t, CAViaR-SAV: specification only.}
 % Example equation:
 \begin{equation}
   \sigma_t^2 = \omega + \alpha\,\varepsilon_{t-1}^2 + \beta\,\sigma_{t-1}^2
   \label{eq:garch}
 \end{equation}
 
+\input{sections/04_methodology_ml}
+
 \subsection{Risk Management Rules}
 \label{sec:method-rules}
-\todo{VaR limit with exposure scaling plus a second rule. Calibration on training data only,
-implementation on the following day, cash earns the risk-free rate.}
+
+We test three rules that react to different information: a forecast, realised
+losses, and the holdings. The first two set the exposure $L_t$ for day $t$ with
+information up to the close of day $t-1$ and can only reduce the starting
+leverage, which we assume to be $L_0 = 1.6$ (\cref{sec:data}). The third changes
+the weights instead.
+
+\paragraph{VaR limit.} Exposure falls when the forecast \SI{5}{\percent} \ac{VaR} of
+the levered book exceeds a limit $\ell$:
+\begin{equation}
+  L_t = \min\left(L_0,\; \ell \,/\, |\widehat{\mathrm{VaR}}_t|\right),
+  \qquad \ell = L_0 \, |\hat q_{0.05}|,
+  \label{eq:var-limit}
+\end{equation}
+where $\hat q_{0.05}$ is the empirical \SI{5}{\percent} quantile of the training
+returns. For a \ac{GARCH} model with a fixed innovation distribution, \ac{VaR} is a
+constant multiple of volatility. The rule is then identical to volatility
+targeting \citep{moreira2017} up to the target level, so we do not report
+the two separately.
+
+\paragraph{Drawdown control.} Exposure falls in proportion to the strategy's own
+drawdown $DD_{t-1}$, a simple version of \citet{grossman1993}:
+\begin{equation}
+  L_t = L_0 \max\left(0,\; 1 - DD_{t-1} / D\right).
+  \label{eq:drawdown-control}
+\end{equation}
+$D$ is the largest drawdown of the levered book in the training sample
+(\SI{41.5}{\percent}). The rule needs no risk model.
+
+\paragraph{Position limit.} No stock may exceed \SI{10}{\percent} of the book, and
+the excess is spread pro rata over the other stocks. The value is the upper
+single-issuer limit for UCITS funds \citep{ucits2009}. Leverage stays at
+1.6, so the rule isolates the effect of diversification.
+
+Cash earns and leverage pays \SI{4}{\percent} per year, and changes in exposure
+cost 10 basis points.
 
 \subsection{Comparison Strategies}
 \label{sec:method-benchmarks}
-\todo{Fixed exposure ($1.0\times$ and $1.6\times$) and static exposure with the same average.}
+
+The benchmarks are fixed exposures of $1.6\times$ and $1.0\times$. As a
+diagnostic, we also compare each rule with a constant exposure equal to its own
+average in July. If both lose the same, the benefit comes from holding less
+rather than from daily timing.
 
 \subsection{Evaluation}
 \label{sec:method-evaluation}

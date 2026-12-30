@@ -6,7 +6,7 @@
 \label{sec:res-riskreport}
 \todo{What the models would have shown on the eve of the crash.}
 
-\subsection{Forecast Performance July to September (H1)}
+\subsection{Forecast Performance July to September (H1a)}
 \label{sec:res-forecast}
 \todo{Exceedances and their clustering, which model adapts fastest.}
 
@@ -18,15 +18,101 @@
   \label{fig:var-returns}
 \end{figure}
 
+\input{sections/05_results_ml}
+
 \subsection{Did the Rules Limit the July Loss? (H2)}
 \label{sec:res-july}
-\todo{Exposure and equity paths compared with fixed exposure.}
 
-\subsection{The Cost over the Quarter (H3)}
+The results support H2. Compared with constant leverage of 1.6, every rule
+reduces both the July loss and the maximum drawdown from July to September
+(\cref{tab:rules,fig:rules}), but by very different amounts. The \ac{VaR} limit with
+\ac{GARCH}-$t$ forecasts cuts the July loss from \SI{50}{\percent} to
+\SI{29}{\percent} and the maximum drawdown from \SI{60}{\percent} to
+\SI{38}{\percent}. The result is almost the same for \ac{GJR-GARCH}-$t$ and \ac{CAViaR}
+forecasts, whereas historical simulation leaves a July loss of
+\SI{43}{\percent}.
+
+The protection comes from the level of exposure rather than from daily timing: a
+constant exposure at the \ac{GARCH}-$t$ rule's July average of 0.88 would have lost
+\SI{28.6}{\percent}. What mattered was that the forecast on 30~June already
+called for an exposure of 0.89 instead of 1.6.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Risk rules on the reconstructed long book, returns in percent. The
+  first five columns start on 1~July 2026 with parameters from data up to
+  30~June. The last three start on 30~March 2026 with limits from data before
+  that day. Both windows end on 30~September 2026. ``Matched'' is the July return at the rule's average July exposure; DD is the maximum drawdown.}
+  \label{tab:rules}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrrrrrrr}
+    \toprule
+    & \multicolumn{5}{c}{Start 1 July} & \multicolumn{3}{c}{Start 30 March} \\
+    \cmidrule(lr){2-6}\cmidrule(lr){7-9}
+    Rule & July & Matched & Aug--Sep & Jul--Sep & DD & Mar--Jun & Mar--Sep & DD \\
+    \midrule
+    Constant leverage 1.6 & $-49.8$ & -- & 43.6 & $-27.9$ & $-60.2$ & 382.8 & 248.0 & $-63.4$ \\
+    Unlevered 1.0 & $-32.5$ & -- & 27.6 & $-13.8$ & $-42.2$ & 181.8 & 142.8 & $-44.6$ \\
+    VaR limit, HS250 & $-42.7$ & $-38.8$ & 29.0 & $-26.1$ & $-51.3$ & 359.0 & 255.3 & $-51.1$ \\
+    VaR limit, GARCH-$t$ & $-29.2$ & $-28.6$ & 27.2 & $-10.0$ & $-38.3$ & 185.0 & 162.3 & $-36.9$ \\
+    VaR limit, GJR-GARCH-$t$ & $-28.8$ & $-26.7$ & 27.0 & $-9.5$ & $-36.9$ & 197.5 & 175.1 & $-36.2$ \\
+    VaR limit, CAViaR-SAV & $-29.4$ & $-29.0$ & 23.0 & $-13.2$ & $-38.5$ & 165.8 & 139.1 & $-38.6$ \\
+    Drawdown control & $-33.5$ & $-20.0$ & 8.2 & $-28.1$ & $-35.7$ & 253.6 & 182.1 & $-36.8$ \\
+    Position limit & $-42.9$ & -- & 22.1 & $-30.2$ & $-55.0$ & 234.1 & 133.1 & $-60.1$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{salp_nb05_rules_nav}
+  \caption{Portfolio value (top) and exposure (bottom) under the risk rules,
+  July to September 2026. July is shaded.}
+  \label{fig:rules}
+\end{figure}
+
+Drawdown control acts only after losses have occurred and loses
+\SI{33.5}{\percent} in July, but it also limits the drawdown, to
+\SI{36}{\percent}. The position limit raises the effective
+number of stocks from 5.4 to 12.2 but still loses \SI{43}{\percent} in July, because all
+20 stocks fell in July. Diversification within one theme does not protect
+against a fall of the theme.
+
+\subsection{The Cost in the Recovery (H3)}
 \label{sec:res-quarter}
-\todo{Path in August and September, missed recovery.}
+
+The results also support H3. In the recovery of August and September, constant
+leverage earns \SI{44}{\percent}, the \ac{VaR} limit with \ac{GARCH}-$t$ forecasts
+\SI{27}{\percent}, and drawdown control only \SI{8}{\percent}, because it stays
+largely out of the market after its losses. For the \ac{VaR} limit, this cost is
+smaller than the benefit in July: from July to September it loses
+\SI{10}{\percent}, against \SI{28}{\percent} with constant leverage. Drawdown
+control gives up its whole advantage and ends level with constant leverage.
+
+The cost is larger when the rules are already in force from 30~March. In
+the rally before July, the \ac{VaR} limit earns \SI{185}{\percent} (\ac{GARCH}-$t$), against
+\SI{383}{\percent} with constant leverage. It does not earn this back: by
+30~September it has gained \SI{162}{\percent}, against \SI{248}{\percent}. In
+return, its maximum drawdown is \SI{37}{\percent} instead of \SI{63}{\percent}.
+Compared with the unlevered book, which gains \SI{143}{\percent} with a drawdown
+of \SI{45}{\percent}, the \ac{GARCH}-based limits do better on both counts at a similar
+average exposure. Drawdown control gains \SI{182}{\percent} in this window with the
+same drawdown as the \ac{GARCH}-$t$ limit and is thus slightly ahead of it, whereas it
+falls behind when it starts on 1~July. A single path cannot settle this ranking.
+Because the book uses the weights of 30~June, rally returns
+contain hindsight and the return costs are probably overstated.
 
 \subsection{Robustness}
 \label{sec:res-robustness}
-\todo{\SI{1}{\percent} VaR, rolling re-estimation, level of the limit, leverage scenario,
-the excluded stocks.}
+
+The benefit hardly depends on the assumed leverage: for a starting leverage
+between 1.0 and 2.0, the \ac{VaR} limit avoids 40 to \SI{43}{\percent} of the July
+loss. Two other checks limit the conclusion. First, implementation matters: if
+the \ac{VaR} limit acts one day late, the July loss is \SI{35}{\percent}, and if
+exposure can change by at most 0.05 per day it is \SI{40}{\percent}. Second, the
+size of the gain is specific to \ac{SALP}'s book. We assign the same weights at random
+to the 20 stocks and repeat the test for 300 books. The \ac{VaR} limit still beats
+constant leverage in \SI{94}{\percent} of them, but it avoids a median of only
+\SI{7}{\percent} of the July loss, against \SI{41}{\percent} for \ac{SALP}, because
+forecasts for these books had risen less by 30~June.

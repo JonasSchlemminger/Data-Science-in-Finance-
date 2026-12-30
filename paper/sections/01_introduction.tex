@@ -6,16 +6,17 @@ In July 2026, \ac{SALP}, the \acs{AI}-focused hedge fund that
 Leopold Aschenbrenner named after his essay on the path to artificial general
 intelligence \citep{aschenbrenner2024}, lost \SI{67}{\percent} of its
 portfolio value in a single month \citep{sen2026july}. At the end of the
-month it sold the bulk of its stock portfolio to Citadel and removed all
-leverage \citep{sen2026citadel,sen2026july}. In a letter to investors,
+month it sold about half of its public long positions in a block trade
+\citep[p.~125]{aschenbrenner2026letter}, reportedly to Citadel
+\citep{sen2026citadel}, and removed all leverage \citep{sen2026july}. In a letter to investors,
 Aschenbrenner wrote that the fund had come \enquote{closer to permanent capital
 impairment than is acceptable to us} \citep[quoted in][]{sen2026july}. We
-ask: \emph{To what extent could standard risk models have signalled the risk of a
+ask: \textbf{To what extent could standard risk models have signalled the risk of a
 highly concentrated equity portfolio before the July 2026 sell-off, and would
 exposure rules based on their forecasts have limited the loss?}
 
 The question matters beyond one fund. On 30~June 2026, two memory-chip stocks
-made up \SI{57}{\percent} of \ac{SALP}'s disclosed long book and contributed about
+made up \SI{57}{\percent} of \ac{SALP}'s reconstructed long book and contributed about
 two thirds of its variance. In such thematic, concentrated and leveraged
 portfolios, the relevant risk is that stocks crash together
 \citep{chabiyo2022}, and earlier failures such as Long-Term Capital
@@ -24,14 +25,14 @@ acting on it \citep{jorion2000ltcm,bouveret2022}.
 
 Following the holdings-based approach of \citet{agarwal2017}, we reconstruct
 the fund's US equity book from its Form~13F-HR \citep{salp13f2026q2}. On daily
-returns from April 2025 to June 2026, we estimate econometric models, namely
+returns from 31~March 2025 to 30~June 2026, we estimate econometric models, namely
 \ac{HS}, \ac{GARCH} and \ac{GJR-GARCH} models and the \ac{CAViaR} model of
 \citet{engle2004caviar}, as well as machine-learning models. We then forecast
 daily volatility and \ac{VaR} from July to September 2026, backtest
-the forecasts \citep{kupiec1995,christoffersen1998}, and simulate a \ac{VaR} limit and
-volatility targeting \citep{moreira2017} under an assumed leverage of 1.6,
-which \cref{sec:data} motivates. Because such rules do not always pay off in
-real time \citep{cederburg2020}, we also report the returns they give up. We
+the forecasts \citep{kupiec1995,christoffersen1998}, and simulate three risk
+rules, a \ac{VaR} limit, a drawdown control and a position limit, under an assumed
+leverage of 1.6, which \cref{sec:data} motivates. Because rules that scale exposure
+with volatility do not always pay off in real time \citep{cederburg2020}, we also report the returns they give up. We
 test the following hypotheses:
 
 \hyp{H1a (Adaptation)}{Conditional risk models (\ac{GARCH}-type, \ac{CAViaR}) adapt
