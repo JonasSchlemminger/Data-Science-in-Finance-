@@ -8,7 +8,7 @@ One CSV per subsection of the Related Literature chapter (`paper/sections/02_lit
 | `2-2_risk_based_exposure_rules.csv` | 2.2 Risk-Based Exposure Rules |
 | `2-3_forecasting_econometric_vs_ml.csv` | 2.3 Forecasting Volatility and VaR: Econometric vs ML Models |
 
-All three files have the same columns. One row per paper.
+All three files have the same columns. One row per paper. `literature_review.ipynb` reads them with pandas.
 
 | Column | Content | Example |
 |---|---|---|
