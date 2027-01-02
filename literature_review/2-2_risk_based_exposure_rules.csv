@@ -1,6 +1,6 @@
-id,apa_in_text,authors_full,year,title,journal_or_venue,publication_type,peer_reviewed,doi,url,bibtex_key,in_references_bib,paper_section,research_question,data_and_sample,method,key_findings,relevance_1_to_3,use_in_our_paper,quote_or_page,status,added_by,notes
-1,Moreira & Muir (2017),"Moreira, A.; Muir, T.",2017,Volatility-Managed Portfolios,Journal of Finance,article,yes,10.1111/jofi.12513,,moreira2017,yes,4,,,,,,,,cited,,
-2,Cederburg et al. (2020),"Cederburg, S.; O'Doherty, M. S.; Wang, F.; Yan, X.",2020,On the Performance of Volatility-Managed Portfolios,Journal of Financial Economics,article,yes,10.1016/j.jfineco.2020.04.015,,cederburg2020,yes,1,,,,,,,,cited,,
-3,Bollerslev et al. (2018),"Bollerslev, T.; Hood, B.; Huss, J.; Pedersen, L. H.",2018,Risk Everywhere: Modeling and Managing Volatility,Review of Financial Studies,article,yes,10.1093/rfs/hhy041,,bollerslev2018,yes,4,,,,,,,,cited,,
-4,Grossman & Zhou (1993),"Grossman, S. J.; Zhou, Z.",1993,Optimal Investment Strategies for Controlling Drawdowns,Mathematical Finance,article,yes,10.1111/j.1467-9965.1993.tb00044.x,,grossman1993,yes,,,,,,,,,to read,,
-5,European Parliament and Council (2009),European Parliament and Council,2009,"Directive 2009/65/EC on Undertakings for Collective Investment in Transferable Securities (UCITS), Article 52",Official Journal of the European Union,regulation,no,,https://eur-lex.europa.eu/eli/dir/2009/65/2023-01-01/eng/pdf,ucits2009,yes,,,,,,,,,to read,,
+apa_in_text,title,journal,doi_or_url,bibtex_key,method_and_data,key_findings,use_in_our_paper,status,notes
+Moreira & Muir (2017),Volatility-Managed Portfolios,Journal of Finance,10.1111/jofi.12513,moreira2017,,,,cited,
+Cederburg et al. (2020),On the Performance of Volatility-Managed Portfolios,Journal of Financial Economics,10.1016/j.jfineco.2020.04.015,cederburg2020,,,,cited,
+Bollerslev et al. (2018),Risk Everywhere: Modeling and Managing Volatility,Review of Financial Studies,10.1093/rfs/hhy041,bollerslev2018,,,,cited,
+Grossman & Zhou (1993),Optimal Investment Strategies for Controlling Drawdowns,Mathematical Finance,10.1111/j.1467-9965.1993.tb00044.x,grossman1993,,,,to read,
+European Parliament and Council (2009),"Directive 2009/65/EC on Undertakings for Collective Investment in Transferable Securities (UCITS), Article 52",Official Journal of the European Union,https://eur-lex.europa.eu/eli/dir/2009/65/2023-01-01/eng/pdf,ucits2009,,,,to read,
