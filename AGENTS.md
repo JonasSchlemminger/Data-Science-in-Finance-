@@ -11,7 +11,7 @@ Seminar project *Data Science in Finance* (TUM, WS 2026/27): risk models for the
 | `data/` | `raw/` 13F holdings, `processed/` prices and returns |
 | `results/` | `figures/` and `tables/` produced by the code |
 | `paper/` | LaTeX source of the seminar paper (see below) |
-| `literature/` | literature review: one CSV of papers per subsection of chapter 2 (columns in `literature/README.md`) |
+| `literature_review/` | literature review: one CSV of papers per subsection of chapter 2 (columns in `literature_review/README.md`) |
 | `Obsidian-DS-Finance/` | course notes and project overview |
 
 ## Paper: Overleaf and GitHub
