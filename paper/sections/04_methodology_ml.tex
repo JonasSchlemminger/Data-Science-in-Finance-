@@ -1,9 +1,9 @@
 % Machine learning part of the methodology, draft v5 (H1b, Christensen et al.), 29 Dec 2026, matched to 03_data.tex.
-% In sections/04_methodology.tex, directly before \subsection{Risk Management Rules}:
+% In sections/04_methodology.tex, directly before the section on model selection:
 %   \input{sections/04_methodology_ml}
 % natbib + cleveref + acronym.
 
-\subsection{Machine Learning Volatility Models}
+\subsection{HAR and Machine Learning}
 \label{sec:method-ml}
 
 The \ac{GARCH} models see only the past returns of the portfolio. We ask whether
@@ -16,8 +16,9 @@ years of data and find no evidence that nonlinear machine learning outperforms
 linear models in general. Our setting is
 harder in one respect, because the training sample has only 314~returns, and
 more favourable in another, because the portfolio consists of 20~stocks whose
-histories can be pooled. We limit the comparison to one linear
-benchmark and one nonlinear model.
+histories can be pooled. We limit the comparison to one
+machine-learning model, LightGBM, and use the \ac{HAR} model as its linear benchmark. \ac{HAR}
+is not a machine-learning model but a regression with three predictors.
 
 \paragraph{Target.} The models forecast the variance of the portfolio return~$r_t$
 from \cref{eq:portfolio-return}. With daily closing prices only, realised
@@ -37,7 +38,7 @@ regression is
 \end{equation}
 estimated by ordinary least squares on the portfolio return.
 
-\paragraph{Gradient boosting on the stock panel.} As the nonlinear model we use
+\paragraph{Gradient boosting on the stock panel.} As the machine-learning model we use
 gradient-boosted regression trees in the LightGBM implementation of
 \citet{ke2017lightgbm}. The model adds many small trees, each fitted to the
 errors of the previous ones, and can capture thresholds and interactions that a
@@ -91,7 +92,7 @@ the last \SI{20}{\percent} of the training sample. The test period is used neith
 estimation nor for any of these choices. We do not consider neural networks,
 because the sample is too short to train them credibly.
 
-\paragraph{From variance to VaR.} Both models forecast a variance, not a
+\paragraph{From variance to VaR.} \ac{HAR} and LightGBM forecast a variance, not a
 quantile. We convert it with the quantile $q_\tau(\hat\nu)$ of a Student-$t$
 distribution scaled to unit variance,
 \begin{equation}
@@ -116,8 +117,7 @@ the test period. As a robustness
 check we re-estimate every 21~trading days on an expanding window. We rank
 variance forecasts by the \ac{QLIKE} and mean squared error, both of which are robust to
 noise in the variance proxy \citep{patton2011}. We test differences in loss with
-the test of \citet{diebold1995} in the small-sample version of
-\citet{harvey1997}, and with the model confidence set of \citet{hansen2011mcs}
+the Diebold-Mariano test (\cref{sec:method-selection}) and with the model confidence set of \citet{hansen2011mcs}
 at the \SI{10}{\percent} level. H1b is supported only if LightGBM has a
 significantly lower loss than the \ac{GARCH} models. \ac{HAR} serves as the linear
 benchmark.

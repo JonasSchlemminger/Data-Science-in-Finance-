@@ -1,5 +1,5 @@
 % Machine learning part of the results, draft v5 (H1b, Christensen et al.), 29 Dec 2026, matched to 03_data.tex.
-% In sections/05_results.tex, directly before \subsection{Did the Rules Limit the July Loss? (H2)}:
+% In sections/05_results.tex, directly before the section on H2:
 %   \input{sections/05_results_ml}
 % Figure: figures/ml_vol_forecasts.pdf. natbib + cleveref + acronym.
 % All numbers: test period 1 July to 30 September 2026 (64 days), ml_paper_checks.py.
@@ -7,8 +7,8 @@
 \subsection{Does Machine Learning Improve the Forecasts? (H1b)}
 \label{sec:res-ml}
 
-\Cref{tab:ml} compares the machine learning models of \cref{sec:method-ml} with
-historical simulation and the two \ac{GARCH} models with Student-$t$ innovations over
+\Cref{tab:ml} compares the variance forecasts of LightGBM, our machine-learning model, with
+those of historical simulation, the two \ac{GARCH} models and the linear \ac{HAR} model over
 the test period. H1b expects machine learning to forecast volatility more
 accurately than \ac{GARCH}-type models. The test period does not support this
 hypothesis, and LightGBM also gave the weaker warning on the eve of the crash.
@@ -16,24 +16,19 @@ hypothesis, and LightGBM also gave the weaker warning on the eve of the crash.
 \begin{table}[htbp]
   \centering
   \small
-  \caption{Machine learning and benchmark forecasts in the test period}
+  \caption{Variance forecasts of LightGBM and the benchmarks in the test period}
   \label{tab:ml}
-  \setlength{\tabcolsep}{4.5pt}
-  \begin{tabular}{@{}lrrrrrrrr@{}}
+  \begin{tabular}{@{}lrrrr@{}}
     \toprule
-    & \multicolumn{4}{c}{Variance forecast} & \multicolumn{4}{c}{5\% VaR forecast} \\
-    \cmidrule(lr){2-5}\cmidrule(l){6-9}
-    Model & QLIKE & MSE & DM $p$ & Vol. & Viol. & UC $p$ & CC $p$ & Loss \\
+    Model & QLIKE & MSE & DM $p$ & Vol. \\
     \midrule
-    HS250                    & $-4.774$ & 4010 & 0.220 & 75.4 & 6  & 0.150 & 0.053 & 0.585 \\
-    GARCH-$t$                & $-4.996$ & 3934 & 0.186 & 90.9 & 2  & 0.461 & 0.738 & 0.445 \\
-    GJR-GARCH-$t$            & $\mathbf{-5.041}$ & 3763 & --- & 92.1 & 0 & 0.010 & 0.038 & 0.444 \\
+    HS250                    & $-4.774$ & 4010 & 0.220 & 75.4 \\
+    GARCH-$t$                & $-4.996$ & 3934 & 0.186 & 90.9 \\
+    GJR-GARCH-$t$            & $\mathbf{-5.041}$ & 3763 & --- & 92.1 \\
+    HAR                      & $-4.956$ & 3947 & 0.441 & 84.2 \\
     \addlinespace
-    HAR                      & $-4.956$ & 3947 & 0.441 & 84.2 & 3  & 0.908 & 0.900 & \textbf{0.443} \\
-    LightGBM, panel          & $-4.965$ & \textbf{3751} & 0.435 & 75.3 & 5 & 0.338 & 0.449 & 0.496 \\
-    \addlinespace
-    LightGBM, portfolio only & $-4.707$ & 4043 & 0.311 & 64.9 & 8  & 0.020 & 0.032 & 0.576 \\
-    LightGBM, quantile       & ---      & ---  & ---   & ---  & 13 & 0.000 & 0.000 & 0.738 \\
+    LightGBM, panel          & $-4.965$ & \textbf{3751} & 0.435 & 75.3 \\
+    LightGBM, portfolio only & $-4.707$ & 4043 & 0.311 & 64.9 \\
     \bottomrule
   \end{tabular}
 
@@ -43,9 +38,7 @@ hypothesis, and LightGBM also gave the weaker warning on the eve of the crash.
     $\mathrm{pp}^4$. DM $p$: two-sided Diebold-Mariano $p$-value of the \ac{QLIKE}
     difference to \ac{GJR-GARCH}-$t$. Vol.: annualised volatility implied by the mean
     variance forecast in \%. The realised value is 84.3, computed around a mean of
-    zero. Viol.: days with a return below the \ac{VaR}, 3.2 expected. UC and CC: $p$-values of the
-    Kupiec and the Christoffersen conditional coverage test. Loss: mean quantile
-    loss in percentage points. Bold: lowest loss.
+    zero. Bold: lowest loss.
   \end{minipage}
 \end{table}
 
@@ -67,22 +60,17 @@ our squared daily returns, which may explain part of the difference.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{ml_vol_forecasts}
-  \caption[Volatility forecasts of GARCH and machine learning models]{One-day-ahead
+  \caption[Volatility forecasts of HS250, GJR-GARCH, HAR and LightGBM]{One-day-ahead
     volatility forecasts for the unlevered long book in the test period, in \% per
     year. Grey bars show the absolute daily return, annualised with $\sqrt{252}$.
     July is shaded.}
   \label{fig:ml-vol}
 \end{figure}
 
-\paragraph{The warning on 30 June.} For risk management, the forecast before the
-losses matters more than the average over the quarter, and here the models
-differ clearly (\cref{fig:ml-vol}). For 1~July, LightGBM forecast an annualised
-volatility of \SI{73}{\percent}, close to the \SI{68}{\percent} of historical
-simulation and far below the \SI{97}{\percent} of \ac{GJR-GARCH}. Its \SI{5}{\percent}
-\ac{VaR} was \SI{-7.3}{\percent}, compared with \SI{-9.8}{\percent}. \ac{HAR} gave a clearer
-warning, with \SI{87}{\percent} and \SI{-8.8}{\percent}, but it reacts
-erratically. Its daily coefficient is negative ($-0.15$), so after the rebound of
-30~July its forecast fell from \SI{87}{\percent} to \SI{44}{\percent}.
+\paragraph{The warning on 30 June.} The models also differ in the forecast that matters most for
+risk management, the one before the losses. LightGBM forecast far less risk for 1~July than the
+\ac{GARCH} models and \ac{HAR} (\cref{sec:res-riskreport}). On average it also
+stayed closer to historical simulation in July (\cref{fig:ml-vol}).
 
 \paragraph{A trade-off between July and August.} In July, realised volatility was
 \SI{121}{\percent}. LightGBM forecast \SI{79}{\percent} on average and \ac{GJR-GARCH}
@@ -109,7 +97,7 @@ joint movement. In July alone, the stock variances were too low as well: inserti
 their realised values raises the forecast from \SI{79}{\percent} to
 \SI{101}{\percent}, inserting the realised correlations to \SI{96}{\percent}.
 
-\paragraph{VaR backtests.} With 3.2~expected violations, \ac{HAR} has 3 and LightGBM 5,
+\paragraph{VaR backtests.} With 3.2~expected violations (\cref{tab:backtests}), \ac{HAR} has 3 and LightGBM 5,
 and neither is rejected. \ac{GJR-GARCH} has none, which the Kupiec test rejects as too
 conservative ($p = 0.010$). \ac{HAR} and the two \ac{GARCH} models have almost the same
 quantile loss. That of LightGBM is higher, but not significantly so ($p = 0.406$
@@ -137,9 +125,7 @@ $-4.945$, so a faster window alone does not solve the correlation problem.
 \paragraph{Implication for risk management.} The weaker warning has a cost. With a
 \ac{VaR} limit based on LightGBM, the simulated July loss at the assumed leverage of 1.6
 falls from \SI{49.8}{\percent} to \SI{39.1}{\percent}, which avoids
-\SI{21}{\percent} of the loss (\cref{sec:res-july}). These figures include financing
-costs of \SI{4}{\percent} per year, unlike the \SI{49.7}{\percent} in
-\cref{sec:data-plausibility}. With \ac{HAR} it falls to
+\SI{21}{\percent} of the loss (\cref{sec:res-july}). With \ac{HAR} it falls to
 \SI{34.6}{\percent} (\SI{31}{\percent} avoided) and with \ac{GJR-GARCH} to
 \SI{28.8}{\percent} (\SI{42}{\percent} avoided). Forecasts that statistical tests
 cannot separate over the quarter thus lead to clearly different losses in the month

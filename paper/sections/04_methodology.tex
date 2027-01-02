@@ -2,28 +2,41 @@
 \section{Methodology}
 \label{sec:methodology}
 
+We proceed in two steps. First, seven models forecast the daily \ac{VaR} of the portfolio:
+historical simulation as the benchmark, \ac{GARCH}-$t$, \ac{GJR-GARCH}-$t$, Q-L-ARCH,
+\ac{CAViaR}, the \ac{HAR} model and LightGBM. We select the model that performs best before 1~July and then backtest all
+seven from July to September 2026 (H1a, H1b). Second, we simulate a \ac{VaR} limit over the same
+period (H2, H3), based on the selected model.
+
 \subsection{Forecasting Design}
 \label{sec:method-design}
 
-For each day~$t$ of the test period we forecast the \SI{5}{\percent} \ac{VaR} of the
-unlevered portfolio return, $\widehat{\mathrm{VaR}}_t$. This is the threshold that $r_t$
-falls below with a probability of \SI{5}{\percent}, given the returns up to the close of
-day~$t-1$. \ac{VaR} is stated as a return and is therefore negative. We focus on the
-\SI{5}{\percent} level because the 64~test days imply 3.2~expected violations. At
-\SI{1}{\percent} the number would be below one, too few for a meaningful backtest.
+For each day~$t$ we forecast the \SI{5}{\percent} \ac{VaR} of the unlevered portfolio return,
+$\widehat{\mathrm{VaR}}_t$. This is the threshold that $r_t$ falls below with a probability of
+\SI{5}{\percent}, given the returns up to the close of day~$t-1$. \ac{VaR} is stated as a
+return and is therefore negative. The forecasts are updated every day with the latest return,
+and none of them uses information from the day it refers to or from later days.
 
-We distinguish between parameters and forecasts. In the main design, all parameters are
-estimated once on the 314~returns up to 30~June 2026 and then kept fixed, as if a risk
-department had set up its models on the reporting date. The forecasts are updated every
-day with the latest return. No forecast uses information from the day it refers to or
-from later days. As a robustness check, we re-estimate the parameters every 21~trading
-days, on an expanding window and on a rolling window of 250~days.
+We do this for two periods of 64~days each, first to select a model and then to test
+(\cref{fig:design}). We focus on the \SI{5}{\percent} level because 64~days imply
+3.2~expected violations. At \SI{1}{\percent} the number would be below one, too few for a
+meaningful backtest.
+
+The validation period from 30~March to 30~June 2026 serves to select the model for the
+\ac{VaR} limit. The models are first estimated on the 250~returns up to 27~March, and their
+parameters are then re-estimated every 21~trading days on an expanding window. The forecasts
+are thus out of sample, and the choice is made before the test begins.
+
+The test period runs from 1~July to 30~September 2026. For this period, all models are
+estimated again, now on the full training sample of 314~returns up to 30~June. The parameters
+are then kept fixed, as if a risk department had set up its models on the reporting date. As a
+robustness check (\cref{sec:res-robustness}), we instead continue the schedule of the validation
+period and re-estimate the parameters every 21~trading days on an expanding window.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{forecast_design}
-  \caption{Forecasting design: training sample from 31~March 2025, test period from 1~July to
-  30~September 2026.}
+  \caption{Estimation and forecast periods for model selection (top) and for the test (bottom).}
   \label{fig:design}
 \end{figure}
 
@@ -39,7 +52,7 @@ the previous 250~returns. It needs no distributional assumption and serves as ou
 benchmark. Because all 250~days receive the same weight, it adapts slowly when risk
 changes.
 
-\paragraph{GARCH-\textit{t}.} The \ac{GARCH}(1,1) model lets volatility respond to the
+\paragraph{GARCH-\textit{t} and GJR-GARCH-\textit{t}.} The \ac{GARCH}(1,1) model lets volatility respond to the
 latest return and then fade gradually:
 \begin{equation}
   r_t = \sigma_t z_t, \qquad
@@ -52,7 +65,7 @@ with $\hat\nu$~degrees of freedom, scaled to unit variance. We use this distribu
 $z_t$ because normality is rejected in the training sample (\cref{tab:descriptives});
 \cref{app:models} reports the results for normal innovations. The mean is set to zero, so
 that the forecast does not extrapolate the average gain of \SI{0.99}{\percent} per day in
-the training sample. As a variant, \ac{GJR-GARCH}-$t$ adds the term
+the training sample. The variant \ac{GJR-GARCH}-$t$, which we count as a separate model, adds the term
 $\gamma\, r_{t-1}^2\, \mathbf{1}(r_{t-1}<0)$, which allows losses to raise volatility more
 than gains of the same size.
 
@@ -86,7 +99,25 @@ weakly to single returns. We take this into account when interpreting the result
 
 \input{sections/04_methodology_ml}
 
-\subsection{Risk Management Rules}
+\subsection{Forecast Evaluation and Model Selection}
+\label{sec:method-selection}
+
+In the test period we evaluate the \ac{VaR} forecasts in two ways. The tests of
+\citet{kupiec1995} and \citet{christoffersen1998} check whether the share of violations, that
+is, of days with a return below the \ac{VaR}, matches the expected \SI{5}{\percent} and whether
+violations occur independently of each other. The average quantile loss
+(\cref{eq:quantile-loss}) ranks the models. To see whether a difference in loss is more than
+noise, we use the test of \citet{diebold1995} with the small-sample correction of
+\citet{harvey1997}. Its null hypothesis is that two models have the same expected loss.
+
+For the \ac{VaR} limit we select the model with the lowest average quantile loss in the
+validation period from 30~March to 30~June 2026. Selecting on the test period would give the
+rule information that a risk department did not have on 30~June. We use the quantile loss
+because it applies to all seven models, whereas \ac{QLIKE} requires a variance forecast, which
+Q-L-ARCH and \ac{CAViaR} do not provide. Since 64~days allow only an uncertain ranking, we also
+report the \ac{VaR} limit with the other six models.
+
+\subsection{Risk Management Rule}
 \label{sec:method-rules}
 
 All strategies are evaluated with the return in \cref{eq:levered-return}, extended to a
@@ -97,47 +128,33 @@ daily exposure $L_t$ and a cost of $c = 10$~basis points for every change in exp
 \end{equation}
 Below an exposure of one, the remainder is held in cash and earns $r_f$.
 
-We test three rules that react to different information: a forecast, realised
-losses, and the holdings. The first two set the exposure $L_t$ for day $t$ with
-information up to the close of day $t-1$ and can only reduce the starting
-leverage, which we assume to be $L_0 = 1.6$ (\cref{sec:data}). The third changes
-the weights instead.
-
-\paragraph{VaR limit.} Exposure falls when the forecast \SI{5}{\percent} \ac{VaR} of
-the levered book exceeds a limit $\ell$:
+We test one rule, a \ac{VaR} limit, because it acts directly on the risk forecasts. Rules that
+react only to past losses or to position sizes would not need the models compared above. The
+limit sets the exposure $L_t$ for day $t$ with information up to the close of day $t-1$ and can
+only reduce the starting leverage, which we assume to be $L_0 = 1.6$ (\cref{sec:data}).
+Exposure falls when the forecast \SI{5}{\percent} \ac{VaR} of the levered book exceeds a
+limit $\ell$:
 \begin{equation}
   L_t = \min\left(L_0,\; \ell \,/\, |\widehat{\mathrm{VaR}}_t|\right),
   \qquad \ell = L_0 \, |\hat q_{0.05}|,
   \label{eq:var-limit}
 \end{equation}
 where $\hat q_{0.05}$ is the empirical \SI{5}{\percent} quantile of the training
-returns. For a \ac{GARCH} model with a fixed innovation distribution, \ac{VaR} is a
-constant multiple of volatility. The rule is then identical to volatility
-targeting \citep{moreira2017} up to the target level, so we do not report
+returns and $\widehat{\mathrm{VaR}}_t$ is the forecast of the model selected in
+\cref{sec:method-selection}. For models that forecast a variance (both \ac{GARCH}
+models, \ac{HAR} and LightGBM), \ac{VaR} is a constant multiple of volatility. The rule is then identical to
+volatility targeting \citep{moreira2017} up to the target level, so we do not report
 the two separately.
 
-\paragraph{Drawdown control.} Exposure falls in proportion to the strategy's own
-drawdown $DD_{t-1}$, a simple version of \citet{grossman1993}:
-\begin{equation}
-  L_t = L_0 \max\left(0,\; 1 - DD_{t-1} / D\right).
-  \label{eq:drawdown-control}
-\end{equation}
-$D$ is the largest drawdown of the levered book in the training sample
-(\SI{41.5}{\percent}). The rule needs no risk model.
-
-\paragraph{Position limit.} No stock may exceed \SI{10}{\percent} of the book, and
-the excess is spread pro rata over the other stocks. The value is the upper
-single-issuer limit for UCITS funds \citep{ucits2009}. Leverage stays at
-1.6, so the rule isolates the effect of diversification.
-
-\subsection{Comparison Strategies}
+\subsection{Comparison Strategies and Evaluation}
 \label{sec:method-benchmarks}
 
 The benchmarks are fixed exposures of $1.6\times$ and $1.0\times$. As a
-diagnostic, we also compare each rule with a constant exposure equal to its own
+diagnostic, we also compare the \ac{VaR} limit with a constant exposure equal to its own
 average in July. If both lose the same, the benefit comes from holding less
 rather than from daily timing.
 
-\subsection{Evaluation}
-\label{sec:method-evaluation}
-\todo{Kupiec, Christoffersen, quantile loss; July return, maximum drawdown, quarterly return, turnover.}
+We measure protection (H2) by the July return and the maximum drawdown in the test period,
+and its cost (H3) by the return in August and September. To see the cost in a rising market,
+we repeat the simulation from 30~March 2026 with limits set on data before that day. This
+window contains the validation period, so the choice of model is not out of sample there.

@@ -4,45 +4,177 @@
 
 \subsection{The Risk Report on 30 June 2026}
 \label{sec:res-riskreport}
-\todo{What the models would have shown on the eve of the crash.}
-
-\subsection{Forecast Performance July to September (H1a)}
-\label{sec:res-forecast}
-\todo{Exceedances and their clustering, which model adapts fastest.}
-
-\begin{figure}[htbp]
-  \centering
-  \figplaceholder{VaR forecasts and portfolio returns, July to September 2026}
-  % \includegraphics[width=\linewidth]{var_vs_returns}
-  \caption{One-day \SI{5}{\percent} \acs{VaR} forecasts and realised portfolio returns.}
-  \label{fig:var-returns}
-\end{figure}
-
-\input{sections/05_results_ml}
-
-\subsection{Did the Rules Limit the July Loss? (H2)}
-\label{sec:res-july}
-
-The results support H2. Compared with constant leverage of 1.6, every rule
-reduces both the July loss and the maximum drawdown from July to September
-(\cref{tab:rules,fig:rules}), but by very different amounts. The \ac{VaR} limit with
-\ac{GARCH}-$t$ forecasts cuts the July loss from \SI{50}{\percent} to
-\SI{29}{\percent} and the maximum drawdown from \SI{60}{\percent} to
-\SI{38}{\percent}. The result is almost the same for \ac{GJR-GARCH}-$t$ and \ac{CAViaR}
-forecasts, whereas historical simulation leaves a July loss of
-\SI{43}{\percent}.
-
-The protection comes from the level of exposure rather than from daily timing: a
-constant exposure at the \ac{GARCH}-$t$ rule's July average of 0.88 would have lost
-\SI{28.6}{\percent}. What mattered was that the forecast on 30~June already
-called for an exposure of 0.89 instead of 1.6.
+This section answers the first part of the research question: what would the models have shown
+before the sell-off? \Cref{tab:riskreport} lists the forecasts for 1~July that a risk department
+could have computed after the close on 30~June.
 
 \begin{table}[htbp]
   \centering
-  \caption{Risk rules on the reconstructed long book, returns in percent. The
+  \small
+  \caption{Risk report on 30 June 2026: forecasts for 1 July}
+  \label{tab:riskreport}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{VaR (\%)} & Average VaR & Exposure \\
+    \cmidrule(lr){3-4}
+    Model & Vol. (\%) & Unlevered & Leverage 1.6 & Mar--Jun (\%) & allowed \\
+    \midrule
+    HS250           & 68.3 & $-5.5$ & $-8.8$  & $-4.7$ & 1.57 \\
+    GARCH-$t$       & 95.4 & $-9.6$ & $-15.4$ & $-7.6$ & 0.89 \\
+    GJR-GARCH-$t$   & 96.5 & $-9.8$ & $-15.6$ & $-7.2$ & 0.88 \\
+    Q-L-ARCH        & --   & $-6.3$ & $-10.1$ & $-6.1$ & 1.37 \\
+    CAViaR-SAV      & --   & $-9.4$ & $-15.0$ & $-7.8$ & 0.92 \\
+    HAR             & 87.5 & $-8.8$ & $-14.1$ & $-6.9$ & 0.97 \\
+    LightGBM, panel & 72.7 & $-7.3$ & $-11.7$ & $-7.2$ & 1.17 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5ex}
+  \begin{minipage}{\linewidth}\footnotesize
+    Parameters estimated on data up to 30~June. Vol.: annualised volatility forecast. VaR: one-day
+    \SI{5}{\percent} \ac{VaR}. Average VaR: mean forecast for the unlevered book in the validation period. Exposure
+    allowed: exposure under the \ac{VaR} limit (\cref{eq:var-limit}), starting from 1.6.
+  \end{minipage}
+\end{table}
+
+\paragraph{Three models warn.} \ac{GARCH}-$t$, \ac{GJR-GARCH}-$t$ and \ac{HAR} report clearly
+elevated risk. Their \ac{VaR} lies between \SI{-8.8}{\percent} and \SI{-9.8}{\percent}, 27 to
+\SI{35}{\percent} above their average since 30~March in absolute terms, and far beyond the
+\SI{5}{\percent} quantile of the training returns of \SI{-5.4}{\percent}. For the book with
+leverage of 1.6, this means a loss of more than \SI{14}{\percent} on one day in twenty. The
+warning also built up over time: the \ac{VaR} of \ac{GARCH}-$t$ went from
+\SI{-6.4}{\percent} on 5~June to \SI{-10.1}{\percent} on 29~June.
+
+\paragraph{Four models do not.} HS250 reports a \ac{VaR} of only \SI{-5.5}{\percent}, although
+volatility over the previous 21~days had reached about \SI{95}{\percent} (\cref{sec:data}). It would
+have allowed almost the full leverage. Q-L-ARCH and LightGBM forecast hardly more risk than on
+average since the end of March. \ac{CAViaR} shows a high level, but its warning is fragile. In
+the validation period its forecast jumped from \SI{-6.8}{\percent} to \SI{-9.4}{\percent}
+between 29 and 30~June only because the parameters were re-estimated, not because the market
+had moved.
+
+\paragraph{What the warning means.} The answer is therefore a qualified yes. Standard models
+could have signalled that risk was unusually high, but the choice of model decided whether the
+report showed it. Two limits remain. First, a \ac{VaR} forecast says how large losses can be on
+a single day, not that a month of losses is about to follow. Second, high forecasts are not
+always followed by losses. For 31~March \ac{GJR-GARCH}-$t$ reported even more risk
+(\SI{-11.5}{\percent}), and a rally followed.
+
+\subsection{Forecast Performance July to September (H1a)}
+\label{sec:res-forecast}
+The results support H1a only in part. \ac{GARCH}-$t$, \ac{GJR-GARCH}-$t$ and \ac{HAR} react
+faster than historical simulation and forecast the July losses better. \ac{CAViaR} also has few
+violations, but because its forecast was already low on 1~July and not because it adapts.
+Q-L-ARCH does no better than historical simulation.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Backtests of the \SI{5}{\percent} \acs{VaR} forecasts}
+  \label{tab:backtests}
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    & \multicolumn{2}{c}{Validation period} & \multicolumn{5}{c}{Test period} \\
+    \cmidrule(lr){2-3}\cmidrule(l){4-8}
+    Model & Viol. & Loss & Viol. & in July & UC $p$ & CC $p$ & Loss \\
+    \midrule
+    HS250                    & 7 & 0.606 & 6  & 6 & 0.150 & 0.053 & 0.585 \\
+    GARCH-$t$                & 3 & 0.582 & 2  & 2 & 0.461 & 0.738 & 0.445 \\
+    GJR-GARCH-$t$            & 2 & 0.551 & 0  & 0 & 0.010 & 0.038 & 0.444 \\
+    Q-L-ARCH                 & 4 & 0.640 & 10 & 8 & 0.002 & 0.006 & 0.603 \\
+    CAViaR-SAV               & 4 & 0.605 & 1  & 1 & 0.142 & 0.341 & 0.512 \\
+    HAR                      & 3 & \textbf{0.550} & 3 & 3 & 0.908 & 0.900 & \textbf{0.443} \\
+    LightGBM, panel          & 4 & 0.565 & 5  & 4 & 0.338 & 0.449 & 0.496 \\
+    \addlinespace
+    LightGBM, portfolio only & 4 & 0.570 & 8  & 7 & 0.020 & 0.032 & 0.576 \\
+    LightGBM, quantile       & 9 & 0.719 & 13 & 9 & 0.000 & 0.000 & 0.738 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5ex}
+  \begin{minipage}{\linewidth}\footnotesize
+    64~daily forecasts per period. Viol.: days with a return below the \ac{VaR}, 3.2 expected.
+    UC and CC: $p$-values of the Kupiec and the Christoffersen conditional coverage test.
+    Loss: mean quantile loss in percentage points. Bold: lowest loss. The last two rows are the
+    control variants from \cref{sec:method-ml}.
+  \end{minipage}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{var_vs_returns}
+  \caption{One-day \SI{5}{\percent} \acs{VaR} forecasts and realised portfolio returns in the test
+  period. Dots mark violations of the model in the same colour. July is shaded. \acs{GJR-GARCH}-$t$ runs close to \acs{GARCH}-$t$
+  and is not shown.}
+  \label{fig:var-returns}
+\end{figure}
+
+\paragraph{Violations.} All six violations of HS250 fall in July, against 1.1 expected for the
+22~trading days, and two pairs of them occur on consecutive days (1 and 2~July, 28 and 29~July).
+Independence is therefore close to rejection ($p = 0.052$), as is conditional coverage
+(\cref{tab:backtests}). \ac{GARCH}-$t$ has two violations and \ac{HAR} three, all in July and
+none on consecutive days. \ac{GJR-GARCH}-$t$ has none, which the Kupiec test rejects as too
+conservative ($p = 0.010$). Q-L-ARCH is violated on ten days, eight of them in July, and is
+rejected for the opposite reason ($p = 0.002$).
+
+\paragraph{Which models adapt.} \Cref{fig:var-returns} shows why. The \ac{GARCH} models and \ac{HAR} started July
+with much lower forecasts than HS250 (\cref{tab:riskreport}), so part of their advantage existed before
+the losses began. HS250 needed six violations to reach \SI{-8.2}{\percent} on
+30~July and then stayed there until the end of September, although the market had calmed down. The
+\ac{GARCH} models moved in both directions: to about \SI{-15}{\percent} on 31~July, after the
+rebound of the previous day, and back to an average of about \SI{-6}{\percent} in September.
+\ac{HAR} ends at a similar level but is less steady. Its daily coefficient is negative ($-0.15$), so
+after the rebound its forecast first rose to \SI{-4.5}{\percent}, before it fell to
+\SI{-13.4}{\percent} one trading day later.
+
+\paragraph{The quantile models.} \ac{CAViaR} has only one violation, but its forecast hardly
+moves: from \SI{-9.4}{\percent} on 1~July to \SI{-10.2}{\percent} on 31~July and an average of
+\SI{-10.6}{\percent} in September, when the \ac{GARCH} models had long returned to lower risk.
+This follows from the estimates in \cref{sec:method-models}. With $\hat\phi_1$ at its upper bound
+and $\hat\phi_2$ close to zero, the forecast is a slowly drifting level. Its low number of
+violations is therefore no evidence of adaptation. Q-L-ARCH has the opposite problem. It reacts
+to every return but forgets it after one day, so a series of losses does not lower its forecast
+lastingly. On average it forecasts \SI{-6.5}{\percent} in July, less risk than HS250.
+
+\paragraph{Significance.} The quantile loss points in the same direction. \ac{HAR} and the two
+\ac{GARCH} models have a loss of about 0.44~percentage points, \ac{CAViaR} one of 0.512, HS250 one of 0.585
+and Q-L-ARCH one of 0.603. With 64~days, however, none of these models differs significantly from HS250
+(Diebold-Mariano $p \geq 0.109$). The evidence for H1a therefore rests on the pattern of the
+violations and forecasts, not on a statistically secured difference in accuracy.
+
+\input{sections/05_results_ml}
+
+\subsection{Did the VaR Limit Reduce the July Loss? (H2)}
+\label{sec:res-july}
+
+\paragraph{Selected model.} The \ac{HAR} model has the lowest average quantile loss in the
+validation period (\cref{tab:backtests}) and therefore drives the \ac{VaR} limit. The choice
+is close: \ac{GJR-GARCH}-$t$ is practically level (0.5511 against 0.5505 percentage points,
+Diebold-Mariano $p = 0.979$). The lead over LightGBM ($p = 0.290$) and HS250 ($p = 0.422$) is
+not significant either, whereas the lead over \ac{GARCH}-$t$ is ($p = 0.003$).
+
+\paragraph{Effect of the limit.} The results support H2. Compared with constant leverage of
+1.6, the \ac{VaR} limit with \ac{HAR} forecasts cuts the July loss from \SI{50}{\percent}
+to \SI{35}{\percent} and the maximum drawdown from July to September from
+\SI{60}{\percent} to \SI{42}{\percent} (\cref{tab:rules,fig:rules}). The limit reduces both
+under every model, but by different amounts. With forecasts from either
+\ac{GARCH} model or \ac{CAViaR}, the July loss would have been only \SI{29}{\percent}, with HS250 still \SI{43}{\percent}. A
+risk department could not have known this ranking on 30~June.
+
+The forecasts help because they set the level of exposure, not because they time single days. A
+constant exposure at the limit's July average of 1.01 would have lost \SI{32.8}{\percent},
+slightly less than the limit itself. For every other model, too, the matched constant exposure
+loses less than the limit (column ``Matched'' in \cref{tab:rules}). Daily adjustment thus added nothing in July. The level itself,
+however, depends on the model: for 1~July the limit allowed an exposure of 0.97 with \ac{HAR},
+but 1.57 with HS250 (\cref{tab:riskreport}). The value of a good model lay in reporting high risk
+before the losses began.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Constant leverage and \acs{VaR} limit on the reconstructed long book, returns in percent. The
   first five columns start on 1~July 2026 with parameters from data up to
   30~June. The last three start on 30~March 2026 with limits from data before
-  that day. Both windows end on 30~September 2026. ``Matched'' is the July return at the rule's average July exposure; DD is the maximum drawdown.}
+  that day. Both windows end on 30~September 2026. ``Matched'' is the July return at the limit's average July exposure; DD is the maximum drawdown.}
   \label{tab:rules}
   \small
   \setlength{\tabcolsep}{4pt}
@@ -50,69 +182,97 @@ called for an exposure of 0.89 instead of 1.6.
     \toprule
     & \multicolumn{5}{c}{Start 1 July} & \multicolumn{3}{c}{Start 30 March} \\
     \cmidrule(lr){2-6}\cmidrule(lr){7-9}
-    Rule & July & Matched & Aug--Sep & Jul--Sep & DD & Mar--Jun & Mar--Sep & DD \\
+    Strategy & July & Matched & Aug--Sep & Jul--Sep & DD & Mar--Jun & Mar--Sep & DD \\
     \midrule
     Constant leverage 1.6 & $-49.8$ & -- & 43.6 & $-27.9$ & $-60.2$ & 382.8 & 248.0 & $-63.4$ \\
     Unlevered 1.0 & $-32.5$ & -- & 27.6 & $-13.8$ & $-42.2$ & 181.8 & 142.8 & $-44.6$ \\
-    VaR limit, HS250 & $-42.7$ & $-38.8$ & 29.0 & $-26.1$ & $-51.3$ & 359.0 & 255.3 & $-51.1$ \\
+    \addlinespace
+    VaR limit, HAR (selected) & $-34.6$ & $-32.8$ & 33.3 & $-12.8$ & $-42.4$ & 225.3 & 182.6 & $-42.0$ \\
+    VaR limit, LightGBM & $-39.1$ & $-35.4$ & 31.8 & $-19.8$ & $-46.6$ & 210.0 & 147.8 & $-45.3$ \\
     VaR limit, GARCH-$t$ & $-29.2$ & $-28.6$ & 27.2 & $-10.0$ & $-38.3$ & 185.0 & 162.3 & $-36.9$ \\
     VaR limit, GJR-GARCH-$t$ & $-28.8$ & $-26.7$ & 27.0 & $-9.5$ & $-36.9$ & 197.5 & 175.1 & $-36.2$ \\
     VaR limit, CAViaR-SAV & $-29.4$ & $-29.0$ & 23.0 & $-13.2$ & $-38.5$ & 165.8 & 139.1 & $-38.6$ \\
-    Drawdown control & $-33.5$ & $-20.0$ & 8.2 & $-28.1$ & $-35.7$ & 253.6 & 182.1 & $-36.8$ \\
-    Position limit & $-42.9$ & -- & 22.1 & $-30.2$ & $-55.0$ & 234.1 & 133.1 & $-60.1$ \\
+    VaR limit, HS250 & $-42.7$ & $-38.8$ & 29.0 & $-26.1$ & $-51.3$ & 359.0 & 255.3 & $-51.1$ \\
+    VaR limit, Q-L-ARCH & $-44.0$ & $-42.9$ & 36.2 & $-23.7$ & $-54.1$ & 222.5 & 133.6 & $-54.1$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.9\linewidth]{salp_nb05_rules_nav}
-  \caption{Portfolio value (top) and exposure (bottom) under the risk rules,
-  July to September 2026. July is shaded.}
+  \includegraphics[width=0.9\linewidth]{salp_nb05_var_limit}
+  \caption{Portfolio value (top) and exposure (bottom) with constant leverage and
+  with the \acs{VaR} limit based on HAR and GARCH-$t$, July to September 2026. July is shaded.}
   \label{fig:rules}
 \end{figure}
-
-Drawdown control acts only after losses have occurred and loses
-\SI{33.5}{\percent} in July, but it also limits the drawdown, to
-\SI{36}{\percent}. The position limit raises the effective
-number of stocks from 5.4 to 12.2 but still loses \SI{43}{\percent} in July, because all
-20 stocks fell in July. Diversification within one theme does not protect
-against a fall of the theme.
 
 \subsection{The Cost in the Recovery (H3)}
 \label{sec:res-quarter}
 
 The results also support H3. In the recovery of August and September, constant
-leverage earns \SI{44}{\percent}, the \ac{VaR} limit with \ac{GARCH}-$t$ forecasts
-\SI{27}{\percent}, and drawdown control only \SI{8}{\percent}, because it stays
-largely out of the market after its losses. For the \ac{VaR} limit, this cost is
-smaller than the benefit in July: from July to September it loses
-\SI{10}{\percent}, against \SI{28}{\percent} with constant leverage. Drawdown
-control gives up its whole advantage and ends level with constant leverage.
+leverage earns \SI{44}{\percent} and the \ac{VaR} limit with \ac{HAR} forecasts
+\SI{33}{\percent}. The cost is smaller than the benefit in July: from July to September the
+limit loses \SI{13}{\percent}, against \SI{28}{\percent} with constant leverage. With
+\ac{GARCH}-$t$ forecasts, the limit protects better in July but earns less in the recovery
+(\SI{27}{\percent}).
 
-The cost is larger when the rules are already in force from 30~March. In
-the rally before July, the \ac{VaR} limit earns \SI{185}{\percent} (\ac{GARCH}-$t$), against
+The cost is larger when the limit is already in force from 30~March. In
+the rally before July, the \ac{VaR} limit earns \SI{225}{\percent}, against
 \SI{383}{\percent} with constant leverage. It does not earn this back: by
-30~September it has gained \SI{162}{\percent}, against \SI{248}{\percent}. In
-return, its maximum drawdown is \SI{37}{\percent} instead of \SI{63}{\percent}.
+30~September it has gained \SI{183}{\percent}, against \SI{248}{\percent}. In
+return, its maximum drawdown is \SI{42}{\percent} instead of \SI{63}{\percent}.
 Compared with the unlevered book, which gains \SI{143}{\percent} with a drawdown
-of \SI{45}{\percent}, the \ac{GARCH}-based limits do better on both counts at a similar
-average exposure. Drawdown control gains \SI{182}{\percent} in this window with the
-same drawdown as the \ac{GARCH}-$t$ limit and is thus slightly ahead of it, whereas it
-falls behind when it starts on 1~July. A single path cannot settle this ranking.
-Because the book uses the weights of 30~June, rally returns
+of \SI{45}{\percent}, the limit does better on both counts at a similar
+average exposure. Because the book uses the weights of 30~June, rally returns
 contain hindsight and the return costs are probably overstated.
 
 \subsection{Robustness}
 \label{sec:res-robustness}
 
-The benefit hardly depends on the assumed leverage: for a starting leverage
-between 1.0 and 2.0, the \ac{VaR} limit avoids 40 to \SI{43}{\percent} of the July
-loss. Two other checks limit the conclusion. First, implementation matters: if
-the \ac{VaR} limit acts one day late, the July loss is \SI{35}{\percent}, and if
-exposure can change by at most 0.05 per day it is \SI{40}{\percent}. Second, the
-size of the gain is specific to \ac{SALP}'s book. We assign the same weights at random
-to the 20 stocks and repeat the test for 300 books. The \ac{VaR} limit still beats
-constant leverage in \SI{94}{\percent} of them, but it avoids a median of only
-\SI{7}{\percent} of the July loss, against \SI{41}{\percent} for \ac{SALP}, because
-forecasts for these books had risen less by 30~June.
+\paragraph{Re-estimated parameters.} \Cref{tab:refit} repeats the test with parameters that are
+re-estimated every 21~trading days. The backtest decisions do not change: Q-L-ARCH is still
+rejected for too many violations and \ac{GJR-GARCH}-$t$ for too few. The July loss under the
+\ac{VaR} limit changes by at most 2.2~percentage points, and with \ac{HAR} by only 0.3. The
+ranking by quantile loss is less stable. \ac{HAR} falls from first to third place, behind the
+two \ac{GARCH} models, although its distance to \ac{GJR-GARCH}-$t$ is not significant
+(Diebold-Mariano $p = 0.239$). The narrow lead of \ac{HAR} in \cref{tab:backtests} should
+therefore not be read as superiority.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Test period with fixed and with re-estimated parameters}
+  \label{tab:refit}
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    & \multicolumn{4}{c}{Fixed on 30 June} & \multicolumn{4}{c}{Re-estimated} \\
+    \cmidrule(lr){2-5}\cmidrule(l){6-9}
+    Model & Viol. & CC $p$ & Loss & July & Viol. & CC $p$ & Loss & July \\
+    \midrule
+    HS250            & 6  & 0.053 & 0.585 & $-42.7$ & 6 & 0.053 & 0.585 & $-42.7$ \\
+    GARCH-$t$        & 2  & 0.738 & 0.445 & $-29.2$ & 2 & 0.738 & 0.446 & $-29.3$ \\
+    GJR-GARCH-$t$    & 0  & 0.038 & 0.444 & $-28.8$ & 0 & 0.038 & \textbf{0.443} & $-28.8$ \\
+    Q-L-ARCH         & 10 & 0.006 & 0.603 & $-44.0$ & 9 & 0.016 & 0.634 & $-46.2$ \\
+    CAViaR-SAV       & 1  & 0.341 & 0.512 & $-29.4$ & 1 & 0.341 & 0.498 & $-29.1$ \\
+    HAR              & 3  & 0.900 & \textbf{0.443} & $-34.6$ & 4 & 0.741 & 0.463 & $-34.9$ \\
+    LightGBM, panel  & 5  & 0.449 & 0.496 & $-39.1$ & 5 & 0.449 & 0.513 & $-39.7$ \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5ex}
+  \begin{minipage}{\linewidth}\footnotesize
+    Viol., CC $p$ and Loss as in \cref{tab:backtests}. July: July return in \% with the \ac{VaR}
+    limit, against $-49.8$ with constant leverage of 1.6. HS250 has no parameters to re-estimate.
+  \end{minipage}
+\end{table}
+
+\paragraph{Leverage, implementation and portfolio weights.} The remaining checks use the
+\ac{VaR} limit with \ac{HAR} forecasts and fixed parameters. The benefit hardly depends on the
+assumed leverage: for a starting leverage between 1.0 and 2.0, the limit avoids 29 to
+\SI{32}{\percent} of the July loss. Implementation speed matters more. If exposure can change
+by at most 0.05 per day, the July loss rises from \SI{35}{\percent} to \SI{40}{\percent}. A
+delay of one day leaves the July loss almost unchanged but raises the maximum drawdown from
+\SI{42}{\percent} to \SI{45}{\percent}. Finally, the size of the gain is specific to
+\ac{SALP}'s book. We assign the same weights at random to the 20~stocks and repeat the test for
+300~books. The limit still beats constant leverage in \SI{92}{\percent} of them, but it avoids
+a median of only \SI{6}{\percent} of the July loss, against \SI{31}{\percent} for \ac{SALP}.

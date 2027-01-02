@@ -25,23 +25,23 @@ acting on it \citep{jorion2000ltcm,bouveret2022}.
 
 Following the holdings-based approach of \citet{agarwal2017}, we reconstruct
 the fund's US equity book from its Form~13F-HR \citep{salp13f2026q2}. On daily
-returns from 31~March 2025 to 30~June 2026, we estimate econometric models, namely
-\ac{HS}, \ac{GARCH} and \ac{GJR-GARCH} models and the \ac{CAViaR} model of
-\citet{engle2004caviar}, as well as machine-learning models. We then forecast
-daily volatility and \ac{VaR} from July to September 2026, backtest
-the forecasts \citep{kupiec1995,christoffersen1998}, and simulate three risk
-rules, a \ac{VaR} limit, a drawdown control and a position limit, under an assumed
+returns from 31~March 2025 to 30~June 2026, we estimate seven risk models: \ac{HS}, \ac{GARCH},
+\ac{GJR-GARCH}, Q-L-ARCH, the \ac{CAViaR} model of \citet{engle2004caviar}, the linear \ac{HAR}
+model of \citet{corsi2009har} and LightGBM as a machine-learning model. We then
+proceed in two steps. First, we forecast daily volatility and \ac{VaR} from July to September
+2026 and backtest the forecasts \citep{kupiec1995,christoffersen1998}. Second, we simulate
+a \ac{VaR} limit based on the model that performed best before July, under an assumed
 leverage of 1.6, which \cref{sec:data} motivates. Because rules that scale exposure
-with volatility do not always pay off in real time \citep{cederburg2020}, we also report the returns they give up. We
+with volatility do not always pay off in real time \citep{cederburg2020}, we also report the returns the limit gives up. We
 test the following hypotheses:
 
-\hyp{H1a (Adaptation)}{Conditional risk models (\ac{GARCH}-type, \ac{CAViaR}) adapt
+\hyp{H1a (Adaptation)}{Conditional risk models (\ac{GARCH}-type, \ac{HAR}, Q-L-ARCH, \ac{CAViaR}) adapt
 faster to the July regime than historical simulation.}
 \hyp{H1b (Machine learning)}{Machine-learning models forecast volatility more
 accurately than \ac{GARCH}-type models.}
-\hyp{H2 (Protection)}{Exposure rules reduce the July loss and the maximum
+\hyp{H2 (Protection)}{A \ac{VaR} limit reduces the July loss and the maximum
 drawdown compared with constant leverage.}
-\hyp{H3 (Cost)}{This protection has a price: the rules forgo part of the
+\hyp{H3 (Cost)}{This protection has a price: the limit forgoes part of the
 recovery in August and September.}
 
 To our knowledge, this is the first out-of-sample backtest of standard risk
