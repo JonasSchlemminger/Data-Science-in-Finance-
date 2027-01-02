@@ -3,22 +3,22 @@
 %   \input{sections/04_methodology_ml}
 % natbib + cleveref + acronym.
 
-\subsection{HAR and Machine Learning}
+\subsection{HAR and \texorpdfstring{\acs{ML}}{ML}}
 \label{sec:method-ml}
 
 The \ac{GARCH} models see only the past returns of the portfolio. We ask whether
 a more flexible model that also uses the returns of the individual stocks
 forecasts risk better, as hypothesis H1b states. The evidence is mixed.
 \citet{christensen2023} forecast the realised variance of the stocks in the Dow
-Jones index and find that machine learning beats \ac{HAR} models, even with little
+Jones index and find that \ac{ML} beats \ac{HAR} models, even with little
 tuning. \citet{branco2024} study ten stock market indices with more than twenty
-years of data and find no evidence that nonlinear machine learning outperforms
+years of data and find no evidence that nonlinear \ac{ML} outperforms
 linear models in general. Our setting is
 harder in one respect, because the training sample has only 314~returns, and
 more favourable in another, because the portfolio consists of 20~stocks whose
 histories can be pooled. We limit the comparison to one
-machine-learning model, LightGBM, and use the \ac{HAR} model as its linear benchmark. \ac{HAR}
-is not a machine-learning model but a regression with three predictors.
+\ac{ML} model, LightGBM, and use the \ac{HAR} model as its linear benchmark. \ac{HAR}
+is not an \ac{ML} model but a regression with three predictors.
 
 \paragraph{Target.} The models forecast the variance of the portfolio return~$r_t$
 from \cref{eq:portfolio-return}. With daily closing prices only, realised
@@ -38,7 +38,7 @@ regression is
 \end{equation}
 estimated by ordinary least squares on the portfolio return.
 
-\paragraph{Gradient boosting on the stock panel.} As the machine-learning model we use
+\paragraph{Gradient boosting on the stock panel.} As the \ac{ML} model we use
 gradient-boosted regression trees in the LightGBM implementation of
 \citet{ke2017lightgbm}. The model adds many small trees, each fitted to the
 errors of the previous ones, and can capture thresholds and interactions that a
@@ -51,8 +51,8 @@ Random forests are also nonlinear, but they rest on the same tree structure, so 
 second tree model would add little to the comparison. Boosting also lets us limit
 complexity directly through small trees, a low learning rate and early stopping,
 which matters in a short sample. We use LightGBM because it is an efficient and
-widely used implementation. We did not test other machine-learning models, so our
-results on H1b refer to LightGBM and not to machine learning in general.
+widely used implementation. We did not test other \ac{ML} models, so our
+results on H1b refer to LightGBM and not to \ac{ML} in general.
 
 About 250 usable days of a single return series are
 too few for boosted trees. We therefore train one model on all 20~stocks
@@ -80,7 +80,7 @@ stocks move together. With the fixed weights~$w_i$ of the reconstructed book it 
   \label{eq:aggregation}
 \end{equation}
 where $\hat\rho_{ij,t}$ is the sample correlation over the 250~days before~$t$.
-Machine learning thus enters through the individual variances, while the
+\ac{ML} thus enters through the individual variances, while the
 correlations remain a slow-moving historical estimate. This separation matters
 for the interpretation in \cref{sec:res-ml}.
 

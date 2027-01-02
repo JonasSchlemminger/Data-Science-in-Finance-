@@ -4,12 +4,12 @@
 % Figure: figures/ml_vol_forecasts.pdf. natbib + cleveref + acronym.
 % All numbers: test period 1 July to 30 September 2026 (64 days), ml_paper_checks.py.
 
-\subsection{Does Machine Learning Improve the Forecasts? (H1b)}
+\subsection{Does \texorpdfstring{\acs{ML}}{ML} Improve the Forecasts? (H1b)}
 \label{sec:res-ml}
 
-\Cref{tab:ml} compares the variance forecasts of LightGBM, our machine-learning model, with
+\Cref{tab:ml} compares the variance forecasts of LightGBM, our \ac{ML} model, with
 those of historical simulation, the two \ac{GARCH} models and the linear \ac{HAR} model over
-the test period. H1b expects machine learning to forecast volatility more
+the test period. H1b expects \ac{ML} to forecast volatility more
 accurately than \ac{GARCH}-type models. The test period does not support this
 hypothesis, and LightGBM also gave the weaker warning on the eve of the crash.
 
@@ -53,7 +53,7 @@ Without 30~July, when the book gained \SI{21.6}{\percent}, \ac{HAR} has the lowe
 H1b, but we cannot conclude that the models are equally accurate: with 64~noisy
 observations, the tests would detect only large differences. The result agrees with
 \citet{branco2024}, who find no general advantage of nonlinear models in a far
-larger sample, and differs from \citet{christensen2023}, where machine learning
+larger sample, and differs from \citet{christensen2023}, where \ac{ML}
 beats \ac{HAR}. They use realised variance, a much more precise target than
 our squared daily returns, which may explain part of the difference.
 
@@ -89,7 +89,7 @@ forecast rises to \SI{84.2}{\percent}. If we keep the historical correlations bu
 insert the realised stock variances, it stays at \SI{75.6}{\percent}. This
 calculation uses information from the test period, so it is a diagnosis and not a
 feasible forecast. On average over the quarter, the shortfall thus comes from the correlations and
-not from the machine learning step. \Cref{tab:descriptives} shows how strongly the
+not from the \ac{ML} step. \Cref{tab:descriptives} shows how strongly the
 correlations rose, and a 250-day window follows such a change only slowly. That correlations
 increase in falling markets is well documented \citep{longin2001}. A \ac{GARCH} model on
 the portfolio return avoids the problem, because this return already contains the

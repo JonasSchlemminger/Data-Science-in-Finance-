@@ -27,7 +27,7 @@ Following the holdings-based approach of \citet{agarwal2017}, we reconstruct
 the fund's US equity book from its Form~13F-HR \citep{salp13f2026q2}. On daily
 returns from 31~March 2025 to 30~June 2026, we estimate seven risk models: \ac{HS}, \ac{GARCH},
 \ac{GJR-GARCH}, Q-L-ARCH, the \ac{CAViaR} model of \citet{engle2004caviar}, the linear \ac{HAR}
-model of \citet{corsi2009har} and LightGBM as a machine-learning model. We then
+model of \citet{corsi2009har} and LightGBM as a \acf{ML} model. We then
 proceed in two steps. First, we forecast daily volatility and \ac{VaR} from July to September
 2026 and backtest the forecasts \citep{kupiec1995,christoffersen1998}. Second, we simulate
 a \ac{VaR} limit based on the model that performed best before July, under an assumed
@@ -37,7 +37,7 @@ test the following hypotheses:
 
 \hyp{H1a (Adaptation)}{Conditional risk models (\ac{GARCH}-type, \ac{HAR}, Q-L-ARCH, \ac{CAViaR}) adapt
 faster to the July regime than historical simulation.}
-\hyp{H1b (Machine learning)}{Machine-learning models forecast volatility more
+\hyp{H1b (\acs{ML})}{\ac{ML} models forecast volatility more
 accurately than \ac{GARCH}-type models.}
 \hyp{H2 (Protection)}{A \ac{VaR} limit reduces the July loss and the maximum
 drawdown compared with constant leverage.}
